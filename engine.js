@@ -259,10 +259,11 @@ function renderPrologue() {
     }
 }
 
+
 function nextPrologue() {
     if (isTyping) { 
         clearInterval(typingTimer); 
-        document.getElementById('prologue-text-content').innerText = fullPrologueText; // 改这里
+        document.getElementById('prologue-text-content').innerText = fullPrologueText; 
         isTyping = false; 
         document.getElementById('prologue-hint').classList.remove('hidden');
         return; 
@@ -270,7 +271,12 @@ function nextPrologue() {
     prologueIndex++;
     if (prologueIndex >= prologueData.length) { 
         clearInterval(typingTimer); 
-        document.getElementById('prologue-hint').classList.add('hidden');
+        document.getElementById('prologue-hint').classList.add('hidden'); 
+        
+        // 【新增】剧情结束，正式进入游戏时，解锁海滩
+        if (!state.已解锁地区.includes("海滩")) {
+            addExplorationProgress("海滩", 0);
+        }
         showScreen('game-screen'); 
         render(); 
     } else {
@@ -283,7 +289,12 @@ function skipPrologue(e) {
     clearInterval(typingTimer); 
     isTyping = false; 
     prologueIndex = prologueData.length; 
-    document.getElementById('prologue-hint').classList.add('hidden');
+    document.getElementById('prologue-hint').classList.add('hidden'); 
+    
+    // 【新增】跳过剧情时，解锁海滩
+    if (!state.已解锁地区.includes("海滩")) {
+        addExplorationProgress("海滩", 0);
+    }
     showScreen('game-screen'); 
     render(); 
 }
@@ -633,15 +644,20 @@ function renderExploration() {
         const card = document.createElement("div");
         card.className = "explore-card";
         
+        // 【修改】平滑计算每一段的填充百分比
+        const seg1 = Math.min(100, Math.max(0, (progress / 33.333) * 100));
+        const seg2 = Math.min(100, Math.max(0, ((progress - 33.333) / 33.333) * 100));
+        const seg3 = Math.min(100, Math.max(0, ((progress - 66.666) / 33.333) * 100));
+
         let html = `
             <div class="explore-header">
                 <span>${isUnlocked ? loc.name : "？？？"}</span>
-                <span style="font-size:14px; color:#888;">${isUnlocked ? progress + "%" : "未解锁"}</span>
+                <span style="font-size:14px; color:#888;">${isUnlocked ? Math.floor(progress) + "%" : "未解锁"}</span>
             </div>
             <div class="explore-bar">
-                <div class="explore-segment ${progress > 0 ? 'filled' : ''}"></div>
-                <div class="explore-segment ${progress >= 34 ? 'filled' : ''}"></div>
-                <div class="explore-segment ${progress >= 67 ? 'filled' : ''}"></div>
+                <div class="explore-segment"><div class="fill" style="width: ${seg1}%"></div></div>
+                <div class="explore-segment"><div class="fill" style="width: ${seg2}%"></div></div>
+                <div class="explore-segment"><div class="fill" style="width: ${seg3}%"></div></div>
             </div>
             <div class="explore-details">
         `;
@@ -670,6 +686,7 @@ function renderExploration() {
         list.appendChild(card);
     }
 }
+
 
 function addExplorationProgress(locName, amount) {
     // 如果没有解锁，先解锁并提示
