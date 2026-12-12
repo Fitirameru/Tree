@@ -228,13 +228,10 @@ const TYPE_SPEED = 60;
 
 function startNewGame() { 
     state = JSON.parse(JSON.stringify(initialState)); 
+    state.已解锁地区 = []; // 【修改】剧情开始前，先不默认解锁
     currentEventId = "start"; 
     isGameOver = false; 
     prologueIndex = 0; 
-    
-    // 提示初始解锁地区
-    setTimeout(() => { showToast("解锁地区：海滩", "已记录至探索档案"); }, 1000);
-    
     showScreen('prologue-screen'); 
     renderPrologue(); 
 }
