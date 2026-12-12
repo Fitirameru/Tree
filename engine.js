@@ -421,6 +421,10 @@ function addTime(hours) {
             state.天数++;
         }
         
+        // 【新增】每个小时，先温度判定，再天气判定
+        updateTemperature();
+        updateWeather();
+
         // 1. 基础饥渴消耗
         state.饥饿值 = Math.max(0, state.饥饿值 - hungerPerHour);
         state.口渴值 = Math.max(0, state.口渴值 - thirstPerHour);
@@ -436,10 +440,9 @@ function addTime(hours) {
         if (state.体感 <= 10 || state.体感 >= 91) sanityLoss += 1;
         if (sanityLoss > 0) { state.理智 = Math.max(0, state.理智 - sanityLoss); }
 
-        // 4. 【新增】极度舒适恢复机制
-        // 饥饿>=80 且 口渴>=80 且 体感在36-65(舒适)之间
+        // 4. 极度舒适恢复机制
         if (state.饥饿值 >= 80 && state.口渴值 >= 80 && state.体感 >= 36 && state.体感 <= 65) {
-            state.生命 = Math.min(100, state.生命 + 0.1); // 缓慢恢复0.1
+            state.生命 = Math.min(100, state.生命 + 0.1);
             state.理智 = Math.min(100, state.理智 + 0.1);
         }
 
@@ -817,3 +820,153 @@ function addExplorationProgress(locName, amount) {
     state.地区探索度[locName] = newProgress;
 }
 
+// ====== 天气系统 ======
+
+// 【规则1：气温的范围和天数有关系】
+function getTempRange() {
+    // 每过两天，上限下降1℃，降到5℃为止。
+    // 计算：第1、2天上限32；第3、4天上限31...
+    let daysPassed = state.天数 - 1;
+    let maxTemp = 32 - Math.floor(daysPassed / 2);
+    if (maxTemp < 5) maxTemp = 5;
+
+    // 每过一天，下限下降1℃，降到-20℃为止。
+    let minTemp = 16 - daysPassed;
+    if (minTemp < -20) minTemp = -20;
+
+    return { min: minTemp, max: maxTemp };
+}
+
+// 【规则2：每个小时，温度变化一次】
+function updateTemperature() {
+    let range = getTempRange();
+    let midTemp = (range.min + range.max) / 2;
+    let prevTemp = state.气温;
+    let newTemp = prevTemp;
+
+    let r = Math.random();
+    
+    // 不变的概率，恒定为30％
+    if (r < 0.3) {
+        newTemp = prevTemp; // 维持原状
+    } else {
+        // 如果已经到了当天范围的最低值
+        if (prevTemp <= range.min) {
+            let r2 = Math.random();
+            if (r2 < 0.5) newTemp = prevTemp + 1;      // 35%
+            else newTemp = prevTemp + 2;               // 35%
+        }
+        // 如果已经到了最高值
+        else if (prevTemp >= range.max) {
+            let r2 = Math.random();
+            if (r2 < 0.5) newTemp = prevTemp - 1;      // 35%
+            else newTemp = prevTemp - 2;               // 35%
+        }
+        // 如果前一个小时的温度比平均值还要低
+        else if (prevTemp < midTemp) {
+            let r2 = Math.random();
+            if (r2 < 0.25) newTemp = prevTemp + 1;      // 25% +1
+            else if (r2 < 0.50) newTemp = prevTemp + 2; // 25% +2
+            else if (r2 < 0.60) newTemp = prevTemp - 1; // 10% -1
+            else newTemp = prevTemp - 2;                // 10% -2
+        }
+        // 如果比平均值还要高
+        else if (prevTemp > midTemp) {
+            let r2 = Math.random();
+            if (r2 < 0.25) newTemp = prevTemp - 1;      // 25% -1
+            else if (r2 < 0.50) newTemp = prevTemp - 2; // 25% -2
+            else if (r2 < 0.60) newTemp = prevTemp + 1; // 10% +1
+            else newTemp = prevTemp + 2;                // 10% +2
+        }
+    }
+
+    // 兜底限制，气温绝对不能超出当天的最高和最低
+    if (newTemp > range.max) newTemp = range.max;
+    if (newTemp < range.min) newTemp = range.min;
+    
+    state.气温 = newTemp;
+}
+
+// 【规则3：每个小时，天气变化一次】
+function updateWeather() {
+    let current = state.天气;
+    let temp = state.气温;
+    
+    // 天气分组，方便判断同类变化
+    let sunny = "晴", cloudy = "多云", overcast = "阴";
+    let rainSmall = "小雨", rainMid = "中雨", rainBig = "大雨", rainExtreme = "暴雨";
+    let snowSmall = "小雪", snowMid = "中雪", snowBig = "大雪", snowExtreme = "暴雪";
+    
+    let nextWeather = current;
+    let r = Math.random();
+
+    // 基础判定规则：先假设所有的变化方向都成立，计算出权重
+    // 然后根据温度去剔除不满足的天气，把概率加到维持原状上
+    
+    if (current === sunny) { // 晴：维持 50%，多云 50%
+        if (r < 0.5) nextWeather = sunny;
+        else nextWeather = cloudy;
+    } 
+    else if (current === cloudy) { // 多云：各 1/3
+        if (r < 0.33) nextWeather = cloudy;
+        else if (r < 0.66) nextWeather = sunny;
+        else nextWeather = overcast;
+    } 
+    else if (current === overcast) { // 阴：维持、多云、降水 各 1/3
+        if (r < 0.33) nextWeather = overcast;
+        else if (r < 0.66) nextWeather = cloudy;
+        else {
+            // 决定降水的类型
+            let canRain = temp >= -2;
+            let canSnow = temp <= 2;
+            if (canRain && canSnow) {
+                // 同时满足，一半一半
+                nextWeather = Math.random() < 0.5 ? rainSmall : snowSmall;
+            } else if (canRain) {
+                nextWeather = rainSmall;
+            } else if (canSnow) {
+                nextWeather = snowSmall;
+            } else {
+                nextWeather = overcast; // 都不满足，概率转移到维持原状
+            }
+        }
+    } 
+    else if (current === rainSmall || current === snowSmall) { // 小降水
+        let isRain = current.includes("雨");
+        if (r < 0.33) nextWeather = current;
+        else if (r < 0.66) nextWeather = overcast;
+        else nextWeather = isRain ? rainMid : snowMid;
+    }
+    else if (current === rainMid || current === snowMid) { // 中降水
+        let isRain = current.includes("雨");
+        if (r < 0.33) nextWeather = current;
+        else if (r < 0.66) nextWeather = isRain ? rainSmall : snowSmall;
+        else nextWeather = isRain ? rainBig : snowBig;
+    }
+    else if (current === rainBig || current === snowBig) { // 大降水
+        let isRain = current.includes("雨");
+        if (r < 0.33) nextWeather = current;
+        else if (r < 0.66) nextWeather = isRain ? rainMid : snowMid;
+        else nextWeather = isRain ? rainExtreme : snowExtreme;
+    }
+    else if (current === rainExtreme || current === snowExtreme) { // 暴降水
+        let isRain = current.includes("雨");
+        if (r < 0.5) nextWeather = current;
+        else nextWeather = isRain ? rainBig : snowBig;
+    }
+
+    // ====== 最后校验温度是否满足该天气的要求 ======
+    // 如果不满足，直接退回维持原状
+    if (nextWeather.includes("雨")) {
+        if (temp < -2) nextWeather = current;
+        // 大雨和暴雨只会出现在26℃以下
+        if ((nextWeather === rainBig || nextWeather === rainExtreme) && temp > 26) nextWeather = current;
+    }
+    if (nextWeather.includes("雪")) {
+        if (temp > 2) nextWeather = current;
+        // 大雪和暴雪只出现在-12℃以下
+        if ((nextWeather === snowBig || nextWeather === snowExtreme) && temp > -12) nextWeather = current;
+    }
+
+    state.天气 = nextWeather;
+}
