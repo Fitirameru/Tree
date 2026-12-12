@@ -225,8 +225,19 @@ function unlockItem(itemKey) { if (!globalCodex.items.includes(itemKey)) { globa
 
 let prologueIndex = 0, typingTimer = null, isTyping = false, fullPrologueText = "";
 const TYPE_SPEED = 60; 
-function startNewGame() { state = JSON.parse(JSON.stringify(initialState)); currentEventId = "start"; isGameOver = false; prologueIndex = 0; showScreen('prologue-screen'); renderPrologue(); }
 
+function startNewGame() { 
+    state = JSON.parse(JSON.stringify(initialState)); 
+    currentEventId = "start"; 
+    isGameOver = false; 
+    prologueIndex = 0; 
+    
+    // 提示初始解锁地区
+    setTimeout(() => { showToast("解锁地区：海滩", "已记录至探索档案"); }, 1000);
+    
+    showScreen('prologue-screen'); 
+    renderPrologue(); 
+}
 function renderPrologue() {
     if (prologueIndex < prologueData.length) {
         fullPrologueText = prologueData[prologueIndex];
