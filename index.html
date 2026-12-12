@@ -68,6 +68,22 @@
         <button id="btn-skip" onclick="skipPrologue(event)">跳过剧情 ⏭</button>
     </div>
 
+    <!-- 【新增】独立的背包主界面 -->
+    <div id="bag-screen" class="screen hidden">
+        <button onclick="showScreen('game-screen')" class="btn-back-small">⬅ 返回游戏</button>
+        <h2 style="text-align:center;">我的背包</h2>
+        
+        <div class="equip-section">
+            <h3>装备的容器</h3>
+            <div id="equip-slot"></div>
+        </div>
+
+        <div class="item-section">
+            <h3>物品 <span id="bag-count" style="font-size:14px; color:#888; font-weight:normal;">(0/20)</span></h3>
+            <div id="bag-list" class="bag-list"></div>
+        </div>
+    </div>
+
     <div id="game-screen" class="screen hidden">
         <div id="overlay" onclick="toggleSidebar()"></div>
         
@@ -77,7 +93,8 @@
                 <div id="sidebar-stats"></div>
                 <div class="nav-buttons">
                     <button onclick="switchSidebarPage('sidebar-abilities')" class="btn-secondary" style="margin-bottom:5px;">能力值 📊</button>
-                    <button onclick="switchSidebarPage('sidebar-bag')" class="btn-secondary">背包 🎒</button>
+                    <!-- 【修改】点击背包直接进入全屏背包界面 -->
+                    <button onclick="openBag()" class="btn-secondary">背包 🎒</button>
                 </div>
                 
                 <div class="save-actions">
@@ -90,7 +107,6 @@
                     <div class="save-slots" style="margin-top:10px;">
                         <button onclick="openLoadModal(true)" class="btn-secondary" style="background:#e5e5ea; color:#333; width:100%;">读取存档</button>
                     </div>
-                    <!-- 【新增】侧边栏返回主菜单按钮 -->
                     <button onclick="confirmExitToMenu()" class="btn-danger" style="margin-top: 15px; padding: 10px; font-size: 14px;">返回主菜单</button>
                 </div>
             </div>
@@ -104,11 +120,6 @@
                 </div>
                 <div id="ability-content"></div>
             </div>
-            <div id="sidebar-bag" class="sidebar-page hidden">
-                <button onclick="switchSidebarPage('sidebar-main')" class="btn-back-small">⬅ 返回</button>
-                <h3>我的背包 <span id="bag-count" style="font-size:14px; color:#888;">(0/50)</span></h3>
-                <div id="bag-content"></div>
-            </div>
         </div>
 
         <div class="game-header">
@@ -118,7 +129,6 @@
         <div id="art-box"></div>
         <div id="text"></div>
         <div id="options"></div>
-        <!-- 【删除】底部的返回主菜单按钮已移入侧边栏 -->
     </div>
 
     <div id="load-modal" class="modal hidden">
@@ -133,7 +143,7 @@
             <h3 id="confirm-title">提示</h3>
             <p id="confirm-msg" style="color:#666; margin: 20px 0;">确认信息</p>
             <div class="modal-actions">
-                <button onclick="closeModal('confirm-modal')" class="btn-secondary">取消</button>
+                <button id="btn-confirm-cancel" onclick="closeModal('confirm-modal')" class="btn-secondary">取消</button>
                 <button id="btn-confirm-yes" class="btn-danger">确定</button>
             </div>
         </div>
