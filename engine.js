@@ -222,10 +222,58 @@ function unlockItem(itemKey) { if (!globalCodex.items.includes(itemKey)) { globa
 let prologueIndex = 0, typingTimer = null, isTyping = false, fullPrologueText = "";
 const TYPE_SPEED = 60; 
 function startNewGame() { state = JSON.parse(JSON.stringify(initialState)); currentEventId = "start"; isGameOver = false; prologueIndex = 0; showScreen('prologue-screen'); renderPrologue(); }
-function renderPrologue() { if (prologueIndex < prologueData.length) { fullPrologueText = prologueData[prologueIndex]; const textEl = document.getElementById('prologue-text'); textEl.innerText = ""; let currentLength = 0; isTyping = true; clearInterval(typingTimer); typingTimer = setInterval(() => { if (currentLength < fullPrologueText.length) { textEl.innerText += fullPrologueText.charAt(currentLength); currentLength++; } else { clearInterval(typingTimer); isTyping = false; } }, TYPE_SPEED); } }
-function nextPrologue() { if (isTyping) { clearInterval(typingTimer); document.getElementById('prologue-text').innerText = fullPrologueText; isTyping = false; return; } prologueIndex++; if (prologueIndex >= prologueData.length) { clearInterval(typingTimer); showScreen('game-screen'); render(); } else renderPrologue(); }
-function skipPrologue(e) { if (e) e.stopPropagation(); clearInterval(typingTimer); isTyping = false; prologueIndex = prologueData.length; showScreen('game-screen'); render(); }
-
+function renderPrologue() {
+    if (prologueIndex < prologueData.length) {
+        fullPrologueText = prologueData[prologueIndex];
+        const textEl = document.getElementById('prologue-text');
+        textEl.innerText = ""; 
+        let currentLength = 0; 
+        isTyping = true;
+        
+        // 打字开始时，隐藏提示符
+        document.getElementById('prologue-hint').classList.add('hidden');
+        
+        clearInterval(typingTimer); 
+        typingTimer = setInterval(() => {
+            if (currentLength < fullPrologueText.length) {
+                textEl.innerText += fullPrologueText.charAt(currentLength); 
+                currentLength++;
+            } else { 
+                clearInterval(typingTimer); 
+                isTyping = false; 
+                // 打字完成，显示闪烁提示符
+                document.getElementById('prologue-hint').classList.remove('hidden');
+            }
+        }, TYPE_SPEED);
+    }
+}
+function nextPrologue() {
+    if (isTyping) { 
+        clearInterval(typingTimer); 
+        document.getElementById('prologue-text').innerText = fullPrologueText; 
+        isTyping = false; 
+        document.getElementById('prologue-hint').classList.remove('hidden'); // 点击跳过打字时也显示
+        return; 
+    }
+    prologueIndex++;
+    if (prologueIndex >= prologueData.length) { 
+        clearInterval(typingTimer); 
+        document.getElementById('prologue-hint').classList.add('hidden'); // 进入游戏前隐藏
+        showScreen('game-screen'); 
+        render(); 
+    } else {
+        renderPrologue();
+    }
+}
+function skipPrologue(e) { 
+    if (e) e.stopPropagation(); 
+    clearInterval(typingTimer); 
+    isTyping = false; 
+    prologueIndex = prologueData.length; 
+    document.getElementById('prologue-hint').classList.add('hidden'); // 跳过时隐藏
+    showScreen('game-screen'); 
+    render(); 
+}
 function saveGame(slot) {
     const saveData = { state: state, currentEventId: currentEventId, isGameOver: isGameOver, timestamp: Date.now() };
     const existingSaveStr = localStorage.getItem(`oc_game_save_${slot}`);
