@@ -735,3 +735,4 @@ function addExplorationProgress(locName, amount) {
     
     state.地区探索度[locName] = newProgress;
 }
+
