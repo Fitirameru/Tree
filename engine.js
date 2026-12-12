@@ -4,6 +4,21 @@ let isGameOver = false;
 let currentLoadContext = 'menu'; 
 let currentCodexTab = 'items';
 
+// 【新增】全局图鉴数据（不跟随存档）
+let globalCodex = { items: [], events: [], characters: [] };
+
+// 启动时加载全局图鉴
+function loadGlobalCodex() {
+    const saved = localStorage.getItem('oc_game_codex');
+    if (saved) {
+        globalCodex = JSON.parse(saved);
+    }
+}
+// 保存全局图鉴
+function saveGlobalCodex() {
+    localStorage.setItem('oc_game_codex', JSON.stringify(globalCodex));
+}
+
 let settings = { confirmBeforeAction: true };
 function loadSettings() {
     const saved = localStorage.getItem('oc_game_settings');
@@ -172,6 +187,15 @@ function openCodex() {
     switchCodexTab('items'); 
 }
 
+function clearCodex() {
+    showConfirm("清空图鉴", "确定要清除所有已解锁的图鉴数据吗？此操作不可逆！", () => {
+        globalCodex = { items: [], events: [], characters: [] };
+        saveGlobalCodex();
+        switchCodexTab(currentCodexTab); // 刷新当前页
+        showToast("图鉴已清空", "所有进度已归零");
+    });
+}
+
 function switchCodexTab(tab) {
     currentCodexTab = tab;
     document.querySelectorAll('.tab-buttons button').forEach(btn => btn.classList.remove('active'));
@@ -182,9 +206,10 @@ function switchCodexTab(tab) {
     listDiv.innerHTML = "";
 
     let db, unlockedList;
-    if (tab === 'items') { db = itemDatabase; unlockedList = state.unlockedItems; } 
-    else if (tab === 'events') { db = eventDatabase; unlockedList = state.unlockedEvents; } 
-    else { db = characterDatabase; unlockedList = state.unlockedCharacters; }
+    // 【核心修复】这里全部读取 globalCodex，而不是 state
+    if (tab === 'items') { db = itemDatabase; unlockedList = globalCodex.items; } 
+    else if (tab === 'events') { db = eventDatabase; unlockedList = globalCodex.events; } 
+    else { db = characterDatabase; unlockedList = globalCodex.characters; }
 
     const allKeys = Object.keys(db);
     let unlockedCount = 0;
@@ -237,8 +262,10 @@ function showToast(title, sub) {
 }
 
 function unlockItem(itemKey) {
-    if (!state.unlockedItems.includes(itemKey)) {
-        state.unlockedItems.push(itemKey);
+    // 【核心修复】往 globalCodex 里写，并保存到 localStorage
+    if (!globalCodex.items.includes(itemKey)) {
+        globalCodex.items.push(itemKey);
+        saveGlobalCodex();
         showToast(`你发现了${itemDatabase[itemKey].name}！`, "图鉴已解锁");
     }
 }
@@ -247,7 +274,6 @@ function unlockItem(itemKey) {
 let prologueIndex = 0, typingTimer = null, isTyping = false, fullPrologueText = "";
 const TYPE_SPEED = 60; 
 
-// 【修复】这里使用了深拷贝，彻底断开与初始模板的联系，防止背包数据串档
 function startNewGame() {
     state = JSON.parse(JSON.stringify(initialState)); 
     currentEventId = "start"; 
@@ -432,4 +458,6 @@ document.addEventListener('touchend', e => {
     else if (swipeDistance < -50 && sidebar.classList.contains('active') && document.getElementById('sidebar-main').classList.contains('hidden') === false) toggleSidebar();
 });
 
+// 初始化时，加载全局设置和全局图鉴
 loadSettings();
+loadGlobalCodex();
