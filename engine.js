@@ -2,9 +2,8 @@ let state = { ...initialState };
 let currentEventId = "start";
 let isGameOver = false;
 let currentLoadContext = 'menu'; 
-let currentCodexTab = 'items'; // 当前查看的图鉴页签
+let currentCodexTab = 'items';
 
-// --- 设置系统 ---
 let settings = { confirmBeforeAction: true };
 function loadSettings() {
     const saved = localStorage.getItem('oc_game_settings');
@@ -17,7 +16,6 @@ function toggleConfirmSetting(val) {
     localStorage.setItem('oc_game_settings', JSON.stringify(settings));
 }
 
-// --- 界面切换 ---
 function showScreen(screenId) {
     document.querySelectorAll('.screen').forEach(el => el.classList.add('hidden'));
     document.getElementById(screenId).classList.remove('hidden');
@@ -33,7 +31,6 @@ function switchSidebarPage(pageId) {
     if (pageId === 'sidebar-abilities') switchAbilityTab('combat');
 }
 
-// --- 弹窗 ---
 function showConfirm(title, msg, onConfirm) {
     if (!settings.confirmBeforeAction) { onConfirm(); return; }
     document.getElementById('confirm-title').innerText = title;
@@ -46,18 +43,16 @@ function showConfirm(title, msg, onConfirm) {
 }
 function closeModal(modalId) { document.getElementById(modalId).classList.add('hidden'); }
 
-// ==========================================
-// 【新增】图鉴系统逻辑
-// ==========================================
+// ====== 图鉴逻辑 ======
 function openCodex() {
     showScreen('codex-screen');
-    switchCodexTab('items'); // 默认打开物品页
+    switchCodexTab('items'); 
 }
 
 function switchCodexTab(tab) {
     currentCodexTab = tab;
-    // 切换按钮高亮
-    document.querySelectorAll('.codex-tab-btn').forEach(btn => btn.classList.remove('active'));
+    // 【修复】直接寻找 .tab-buttons 下的所有 button 并移除高亮
+    document.querySelectorAll('.tab-buttons button').forEach(btn => btn.classList.remove('active'));
     document.getElementById(`codex-tab-${tab}`).classList.add('active');
 
     const listDiv = document.getElementById('codex-list');
@@ -65,14 +60,9 @@ function switchCodexTab(tab) {
     listDiv.innerHTML = "";
 
     let db, unlockedList;
-
-    if (tab === 'items') {
-        db = itemDatabase; unlockedList = state.unlockedItems;
-    } else if (tab === 'events') {
-        db = eventDatabase; unlockedList = state.unlockedEvents;
-    } else {
-        db = characterDatabase; unlockedList = state.unlockedCharacters;
-    }
+    if (tab === 'items') { db = itemDatabase; unlockedList = state.unlockedItems; } 
+    else if (tab === 'events') { db = eventDatabase; unlockedList = state.unlockedEvents; } 
+    else { db = characterDatabase; unlockedList = state.unlockedCharacters; }
 
     const allKeys = Object.keys(db);
     let unlockedCount = 0;
@@ -83,19 +73,14 @@ function switchCodexTab(tab) {
 
         const itemDiv = document.createElement("div");
         itemDiv.className = `codex-item ${isUnlocked ? 'unlocked' : 'locked'}`;
-        
         if (isUnlocked) {
             itemDiv.innerText = db[key].name;
-            // 只有物品页签点击才弹出详情
-            if (tab === 'items') {
-                itemDiv.onclick = () => showItemDetail(key);
-            }
+            if (tab === 'items') itemDiv.onclick = () => showItemDetail(key);
         } else {
             itemDiv.innerText = "？？？";
         }
         listDiv.appendChild(itemDiv);
     });
-
     progressText.innerText = `收集度：${unlockedCount} / ${allKeys.length}`;
 }
 
@@ -103,33 +88,22 @@ function showItemDetail(itemKey) {
     const item = itemDatabase[itemKey];
     document.getElementById('codex-detail-name').innerText = item.name;
     document.getElementById('codex-detail-desc').innerText = item.codexDesc;
-    
-    // 生成属性影响文本
     let effectText = "";
-    for (let k in item.effect) {
-        effectText += `${k} +${item.effect[k]}<br>`;
-    }
+    for (let k in item.effect) effectText += `${k} +${item.effect[k]}<br>`;
     document.getElementById('codex-detail-effect').innerHTML = effectText || "无";
-
     document.getElementById('codex-detail-modal').classList.remove('hidden');
 }
 
-// 显示右上角 Toast 提示
 let toastTimer = null;
 function showToast(title, sub) {
     const toast = document.getElementById('toast');
     document.getElementById('toast-title').innerText = title;
     document.getElementById('toast-sub').innerText = sub;
-    
     toast.classList.add('show');
-    
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-        toast.classList.remove('show');
-    }, 2500); // 2.5秒后自动消失
+    toastTimer = setTimeout(() => { toast.classList.remove('show'); }, 2500); 
 }
 
-// 解锁物品逻辑（如果已解锁则什么都不做）
 function unlockItem(itemKey) {
     if (!state.unlockedItems.includes(itemKey)) {
         state.unlockedItems.push(itemKey);
@@ -137,9 +111,7 @@ function unlockItem(itemKey) {
     }
 }
 
-// ==========================================
-// 剧情与存档系统
-// ==========================================
+// ====== 剧情与存档 ======
 let prologueIndex = 0, typingTimer = null, isTyping = false, fullPrologueText = "";
 const TYPE_SPEED = 60; 
 
@@ -170,7 +142,11 @@ function skipPrologue(e) { if (e) e.stopPropagation(); clearInterval(typingTimer
 
 function saveGame(slot) {
     const saveData = { state: state, currentEventId: currentEventId, isGameOver: isGameOver, timestamp: Date.now() };
-    const doSave = () => { localStorage.setItem(`oc_game_save_${slot}`, JSON.stringify(saveData)); alert(`【存档成功】`); };
+    const doSave = () => { 
+        localStorage.setItem(`oc_game_save_${slot}`, JSON.stringify(saveData)); 
+        // 【修复】不用 alert，使用高级 Toast 提示
+        showToast("存档成功", `已保存到存档位 ${slot}`);
+    };
     if (localStorage.getItem(`oc_game_save_${slot}`)) showConfirm("覆盖存档", `存档 ${slot} 已经有记录了，确定要覆盖吗？`, doSave);
     else doSave();
 }
@@ -205,9 +181,7 @@ function confirmLoad(slot) {
 }
 function confirmDelete(slot) { showConfirm("删除存档", `确定要删除存档 ${slot} 吗？`, () => { localStorage.removeItem(`oc_game_save_${slot}`); openLoadModal(currentLoadContext === 'game'); }); }
 
-// ==========================================
-// 背包与核心逻辑
-// ==========================================
+// ====== 背包与核心逻辑 ======
 function renderBag() {
     const bagContent = document.getElementById('bag-content');
     const bagCount = document.getElementById('bag-count');
@@ -236,7 +210,6 @@ function useBagItem(index) {
     const itemData = itemDatabase[itemName];
     if (itemData && itemData.effect) {
         changeState(itemData.effect); state.背包.splice(index, 1);
-        alert(`使用了 ${itemName}`);
         renderBag(); render();
     }
 }
@@ -310,7 +283,7 @@ function render() {
                 if (gotCoconut) {
                     if (state.背包.length < 50) {
                         state.背包.push("椰子");
-                        unlockItem("椰子"); // 【新增】触发图鉴解锁和弹窗提示
+                        unlockItem("椰子"); 
                         let nextEvt = events.find(e => e.id === opt.next); if(nextEvt) nextEvt.text = "【搜寻结束。你幸运地发现了一个椰子！(已放入背包)】";
                     } else {
                         let nextEvt = events.find(e => e.id === opt.next); if(nextEvt) nextEvt.text = "【搜寻结束。你发现了椰子，但背包已经满了！】";
