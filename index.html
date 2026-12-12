@@ -28,7 +28,7 @@
 
     <div id="settings-screen" class="screen hidden">
         <h2>游戏设置</h2>
-        <p class="warning-text">⚠️ 最上方的开关目前无实际效果，你只能按着玩！哈哈 :)</p>
+        <p class="warning-text">⚠️ 最上方的开关目前无实际效果。</p>
         
         <div class="settings-group">
             <div class="setting-item disabled-item"><span>开启血腥暴力画面</span><label class="switch"><input type="checkbox" disabled><span class="slider"></span></label></div>
@@ -74,7 +74,9 @@
     </div>
 
     <div id="prologue-screen" class="screen hidden" onclick="nextPrologue()">
-        <div id="prologue-text"><span id="prologue-text-content"></span><span id="prologue-hint" class="hidden">▼</span></div>
+        <div id="prologue-text">
+            <span id="prologue-text-content"></span><span id="prologue-hint" class="hidden">▼</span>
+        </div>
         <button id="btn-skip" onclick="skipPrologue(event)">跳过 ⏭</button>
     </div>
 
@@ -98,7 +100,6 @@
         <div class="item-section"><h3>物品 <span id="bag-count">(0kg / 20kg)</span></h3><div id="bag-list" class="bag-list"></div></div>
     </div>
 
-    <!-- 【新增】地区探索界面 -->
     <div id="exploration-screen" class="screen hidden">
         <button onclick="showScreen('game-screen')" class="btn-back-small">⬅ 返回游戏</button>
         <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom: 20px;">
@@ -118,7 +119,6 @@
                     <button onclick="switchSidebarPage('sidebar-abilities')" class="btn-secondary" style="margin-bottom:5px;">能力值</button>
                     <button onclick="openEquipment()" class="btn-secondary" style="margin-bottom:5px;">装备</button>
                     <button onclick="openBag()" class="btn-secondary" style="margin-bottom:5px;">背包</button>
-                    <!-- 【新增】探索按钮 -->
                     <button onclick="openExploration()" class="btn-secondary">探索</button>
                 </div>
                 <div class="save-actions">
@@ -145,7 +145,7 @@
         <div id="art-box"></div><div id="text"></div><div id="options"></div>
     </div>
 
-    <div id="load-modal" class="modal hidden"><div class="modal-content"><h3>选择存档位</h3><div id="load-slots" class="load-slots"></div><button onclick="closeModal('load-modal')" class="btn-secondary">取消</button></div></div>
+    <div id="load-modal" class="modal hidden"><div class="modal-content"><h3>选择存档位</h3><div id="load-slots" class="load-slots"></div><button onclick="closeModal('load-modal')" class="btn-secondary" style="margin-top:20px;">取消</button></div></div>
     <div id="confirm-modal" class="modal hidden"><div class="modal-content"><h3 id="confirm-title">提示</h3><p id="confirm-msg">确认</p><div class="modal-actions"><button id="btn-confirm-cancel" onclick="closeModal('confirm-modal')" class="btn-secondary">取消</button><button id="btn-confirm-yes" class="btn-danger">确定</button></div></div></div>
 
     <script src="data.js"></script>
