@@ -221,6 +221,7 @@ function showItemDetail(itemKey) {
     let effectText = ""; if (item.effect) { for (let k in item.effect) effectText += `${k} +${item.effect[k]}<br>`; }
     if (item.isContainer) effectText += `承重上限 +${item.capacity}kg<br>`;
     if (item.buffs) { for (let k in item.buffs) effectText += `${k}事件倍率 ${item.buffs[k] * 100}%<br>`; }
+    if (item.warmth) effectText += `保暖度 +${item.warmth}<br>`;
     if (item.weight) effectText += `<span style="color:#888;">物品重量：${item.weight.toFixed(2)}kg</span>`;
     document.getElementById('codex-detail-effect').innerHTML = effectText || "无"; document.getElementById('codex-detail-modal').classList.remove('hidden');
 }
