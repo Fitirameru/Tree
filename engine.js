@@ -43,6 +43,14 @@ function showConfirm(title, msg, onConfirm) {
 }
 function closeModal(modalId) { document.getElementById(modalId).classList.add('hidden'); }
 
+// 【新增】侧边栏返回主菜单防误触
+function confirmExitToMenu() {
+    showConfirm("返回主菜单", "当前未保存的进度将会丢失，确定要返回主菜单吗？", () => {
+        toggleSidebar(); // 关闭侧边栏
+        showScreen('menu-screen');
+    });
+}
+
 // ====== 图鉴逻辑 ======
 function openCodex() {
     showScreen('codex-screen');
@@ -51,7 +59,6 @@ function openCodex() {
 
 function switchCodexTab(tab) {
     currentCodexTab = tab;
-    // 【修复】直接寻找 .tab-buttons 下的所有 button 并移除高亮
     document.querySelectorAll('.tab-buttons button').forEach(btn => btn.classList.remove('active'));
     document.getElementById(`codex-tab-${tab}`).classList.add('active');
 
@@ -66,6 +73,13 @@ function switchCodexTab(tab) {
 
     const allKeys = Object.keys(db);
     let unlockedCount = 0;
+
+    // 【修复】如果没有数据，直接显示占位文本
+    if (allKeys.length === 0) {
+        listDiv.innerHTML = "<div class='codex-empty'>这里还没有内容</div>";
+        progressText.innerText = `收集度：0 / 0`;
+        return;
+    }
 
     allKeys.forEach(key => {
         const isUnlocked = unlockedList.includes(key);
@@ -144,7 +158,6 @@ function saveGame(slot) {
     const saveData = { state: state, currentEventId: currentEventId, isGameOver: isGameOver, timestamp: Date.now() };
     const doSave = () => { 
         localStorage.setItem(`oc_game_save_${slot}`, JSON.stringify(saveData)); 
-        // 【修复】不用 alert，使用高级 Toast 提示
         showToast("存档成功", `已保存到存档位 ${slot}`);
     };
     if (localStorage.getItem(`oc_game_save_${slot}`)) showConfirm("覆盖存档", `存档 ${slot} 已经有记录了，确定要覆盖吗？`, doSave);
