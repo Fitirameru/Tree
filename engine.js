@@ -271,7 +271,6 @@ function addTime(hours) {
         state.饥饿值 = Math.max(0, state.饥饿值 - hungerPerHour);
         state.口渴值 = Math.max(0, state.口渴值 - thirstPerHour);
         
-        // 【新增】饥渴掉血机制
         if (state.饥饿值 <= 0) {
             state.生命 = Math.max(0, state.生命 - 2);
         }
@@ -299,12 +298,25 @@ function render() {
     
     statsConfig.forEach(cfg => {
         let val = state[cfg.key] || 0;
-        let displayVal = Math.floor(val); // 【退回】界面显示取整
-        let pct = Math.max(0, Math.min(100, val)); // 进度条百分比
+        let displayVal = Math.floor(val); 
+        let pct = Math.max(0, Math.min(100, val)); 
+        
+        let isDanger = false;
+        let warningText = "";
+        
+        if (val <= 20) {
+            if (cfg.key === "生命") { isDanger = true; warningText = "生命值目前正处于危险的低水平，可以通过治疗或消除负面状态来恢复。"; }
+            else if (cfg.key === "饥饿值") { isDanger = true; warningText = "饥饿值目前正处于危险的低水平，可以通过寻找并食用食物来恢复。"; }
+            else if (cfg.key === "口渴值") { isDanger = true; warningText = "口渴值目前正处于危险的低水平，可以通过寻找并饮用淡水来恢复。"; }
+        }
+
+        let numStyle = isDanger ? 'style="color: #ff3b30; font-weight: bold;"' : '';
+        
         sidebarStats.innerHTML += `
             <div class="stat-row">
-                <div class="stat-header"><span>${cfg.key}</span><span>${displayVal}</span></div>
+                <div class="stat-header"><span>${cfg.key}</span><span ${numStyle}>${displayVal}</span></div>
                 <div class="bar-container"><div class="bar-fill" style="width: ${pct}%; background: ${cfg.color};"></div></div>
+                ${isDanger ? `<div class="stat-warning">${warningText}</div>` : ''}
             </div>
         `;
     });
@@ -332,7 +344,6 @@ function render() {
         const btn = document.createElement("button"); 
         let btnText = opt.label;
 
-        // 【新增】精力不足拦截逻辑
         let isEnergyEnough = true;
         if (opt.energyCost && state.精力 < opt.energyCost) {
             isEnergyEnough = false;
@@ -356,10 +367,8 @@ function render() {
         btn.innerText = btnText;
 
         btn.onclick = () => {
-            // 双重安全拦截
             if (opt.energyCost && state.精力 < opt.energyCost) return;
 
-            // 扣除精力
             if (opt.energyCost) {
                 state.精力 = Math.max(0, state.精力 - opt.energyCost);
             }
