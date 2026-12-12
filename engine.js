@@ -213,7 +213,37 @@ function saveGame(slot) {
     } else { localStorage.setItem(`oc_game_save_${slot}`, JSON.stringify(saveData)); showToast("存档成功", `已保存到存档位 ${slot}`); }
 }
 function openLoadModal(isFromGame = false) { currentLoadContext = isFromGame ? 'game' : 'menu'; const slotsDiv = document.getElementById('load-slots'); slotsDiv.innerHTML = ""; for (let i = 1; i <= 3; i++) { const saved = localStorage.getItem(`oc_game_save_${i}`); const container = document.createElement("div"); container.className = "slot-container"; const btn = document.createElement("button"); btn.className = "slot-btn"; if (saved) { const data = JSON.parse(saved); btn.innerText = `存档 ${i}：第 ${data.state.天数} 天`; btn.onclick = () => confirmLoad(i); } else { btn.innerText = `存档 ${i}：空`; btn.classList.add("empty"); btn.disabled = true; } container.appendChild(btn); if (saved) { const delBtn = document.createElement("button"); delBtn.className = "btn-delete"; delBtn.innerText = "删除"; delBtn.onclick = () => confirmDelete(i); container.appendChild(delBtn); } slotsDiv.appendChild(container); } document.getElementById('load-modal').classList.remove('hidden'); }
-function confirmLoad(slot) { const doLoad = () => { const data = JSON.parse(localStorage.getItem(`oc_game_save_${slot}`)); state = data.state; currentEventId = data.currentEventId; isGameOver = data.isGameOver; closeModal('load-modal'); toggleSidebar(); showScreen('game-screen'); render(); }; if (currentLoadContext === 'game') showConfirm("读取存档", "读取后当前进度将会丢失，且无法恢复，确定要读取吗？", doLoad); else doLoad(); }
+function confirmLoad(slot) {
+    const data = JSON.parse(localStorage.getItem(`oc_game_save_${slot}`));
+    
+    const doLoad = () => {
+        state = data.state; 
+        currentEventId = data.currentEventId; 
+        isGameOver = data.isGameOver;
+        closeModal('load-modal'); 
+        toggleSidebar(); 
+        showScreen('game-screen'); 
+        render();
+    };
+    
+    if (currentLoadContext === 'game') {
+        // 【新增】深度比对当前进度和存档数据
+        const currentCore = JSON.stringify({ state: state, currentEventId: currentEventId, isGameOver: isGameOver });
+        const savedCore = JSON.stringify({ state: data.state, currentEventId: data.currentEventId, isGameOver: data.isGameOver });
+        
+        if (currentCore === savedCore) {
+            showToast("无需读取", "当前进度与该存档完全一致");
+            closeModal('load-modal'); // 关掉读档面板，不弹拦截窗
+            return; 
+        }
+        
+        // 数据不一样，正常弹出警告
+        showConfirm("读取存档", "读取后当前进度将会丢失，且无法恢复，确定要读取吗？", doLoad);
+    } else {
+        // 主菜单点进来的不需要警告，直接读
+        doLoad();
+    }
+}
 function confirmDelete(slot) { showConfirm("删除存档", `确定要删除存档 ${slot} 吗？`, () => { localStorage.removeItem(`oc_game_save_${slot}`); openLoadModal(currentLoadContext === 'game'); }); }
 function switchAbilityTab(tab) { document.getElementById('tab-btn-combat').classList.remove('active'); document.getElementById('tab-btn-skill').classList.remove('active'); document.getElementById(`tab-btn-${tab}`).classList.add('active'); const content = document.getElementById('ability-content'); content.innerHTML = ""; if (tab === 'combat') { content.innerHTML = `<div class="sidebar-item"><span>攻击力</span><span class="val">${state.攻击力}</span></div><div class="sidebar-item"><span>防御力</span><span class="val">${state.防御力}</span></div><div class="sidebar-item"><span>暴击率</span><span class="val">${state.暴击率}%</span></div>`; } else { content.innerHTML = `<div class="sidebar-item"><span>采集能力</span><span class="val">${state.采集能力}</span></div>`; } }
 function changeState(effect) { for (let key in effect) { if (key === "天数" || key === "背包") continue; let newValue = (state[key] || 0) + effect[key]; if (["精力", "生命", "饥饿值", "口渴值"].includes(key)) { if (newValue > 100) newValue = 100; if (newValue < 0) newValue = 0; } state[key] = newValue; } }
