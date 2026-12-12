@@ -24,6 +24,37 @@
         </div>
     </div>
 
+    <div id="settings-screen" class="screen hidden">
+        <h2>游戏设置</h2>
+        <p class="warning-text">⚠️ 最上方的开关目前无实际效果，你只能按着玩！哈哈 :)</p>
+        
+        <div class="settings-group">
+            <div class="setting-item disabled-item"><span>开启血腥暴力画面</span><label class="switch"><input type="checkbox" disabled><span class="slider"></span></label></div>
+            <div class="setting-item disabled-item"><span>展示角色立绘</span><label class="switch"><input type="checkbox" checked disabled><span class="slider"></span></label></div>
+            <div class="setting-item disabled-item"><span>游戏音量</span><input type="range" min="0" max="100" value="50" disabled style="width: 100px;"></div>
+            <div class="setting-item disabled-item" style="border-bottom: none;"><span>游戏难度</span><select disabled style="padding:5px; border-radius:5px;"><option>简单</option><option selected>中等</option><option>困难</option></select></div>
+        </div>
+
+        <!-- 【修改】重构了底部的设置项，加入灰色小字和概率开关 -->
+        <div class="settings-group" style="border-top: 2px dashed #eee; padding-top: 15px; margin-top: 20px;">
+            
+            <div class="setting-item" style="border-bottom: none; padding-bottom: 5px;">
+                <span>操作时弹出确认提示</span>
+                <label class="switch"><input type="checkbox" id="toggle-confirm" onchange="toggleConfirmSetting(this.checked)"><span class="slider"></span></label>
+            </div>
+            <p class="setting-desc">默认开启。在覆盖存档、删除存档、扔掉物品等操作前弹出确认框。</p>
+            
+            <div class="setting-item" style="border-bottom: none; padding-bottom: 5px; margin-top: 15px;">
+                <span>显示概率性事件的具体概率</span>
+                <label class="switch"><input type="checkbox" id="toggle-show-prob" onchange="toggleShowProbSetting(this.checked)"><span class="slider"></span></label>
+            </div>
+            <p class="setting-desc">默认开启。在选项中直接显示该事件触发的具体概率。</p>
+            
+        </div>
+
+        <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
+    </div>
+
     <div id="codex-screen" class="screen hidden">
         <button onclick="showScreen('menu-screen')" class="btn-back-small">⬅ 返回主菜单</button>
         <h2>档案图鉴</h2>
@@ -35,7 +66,6 @@
         <p id="codex-progress" style="font-size:14px; color:#666; margin-bottom:15px;">收集度：0 / 0</p>
         <div id="codex-list" class="codex-list"></div>
         
-        <!-- 【新增】测试用清空图鉴按钮 -->
         <div style="margin-top: 30px; text-align: center;">
             <button onclick="clearCodex()" style="background-color: transparent; color: #ff3b30; border: 1px dashed #ff3b30; font-size: 13px; padding: 8px;">清空所有图鉴数据 (测试用)</button>
         </div>
@@ -48,24 +78,6 @@
             <div id="codex-detail-effect" class="detail-effect-box">属性影响...</div>
             <button onclick="closeModal('codex-detail-modal')" class="btn-secondary" style="margin-top:20px;">关闭</button>
         </div>
-    </div>
-
-    <div id="settings-screen" class="screen hidden">
-        <h2>游戏设置</h2>
-        <p class="warning-text">⚠️ 顶部开关目前无实际效果，你只能按着玩！哈哈 :)</p>
-        <div class="settings-group">
-            <div class="setting-item disabled-item"><span>开启血腥暴力画面</span><label class="switch"><input type="checkbox" disabled><span class="slider"></span></label></div>
-            <div class="setting-item disabled-item"><span>展示角色立绘</span><label class="switch"><input type="checkbox" checked disabled><span class="slider"></span></label></div>
-            <div class="setting-item disabled-item"><span>游戏音量</span><input type="range" min="0" max="100" value="50" disabled style="width: 100px;"></div>
-            <div class="setting-item disabled-item"><span>游戏难度</span><select disabled style="padding:5px; border-radius:5px;"><option>简单</option><option selected>中等</option><option>困难</option></select></div>
-        </div>
-        <div class="settings-group" style="border-top: 2px dashed #eee; padding-top: 20px; margin-top: 20px;">
-            <div class="setting-item">
-                <span>操作时弹出确认提示</span>
-                <label class="switch"><input type="checkbox" id="toggle-confirm" onchange="toggleConfirmSetting(this.checked)"><span class="slider"></span></label>
-            </div>
-        </div>
-        <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
     </div>
 
     <div id="prologue-screen" class="screen hidden" onclick="nextPrologue()">
