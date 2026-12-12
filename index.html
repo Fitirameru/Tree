@@ -8,9 +8,15 @@
 </head>
 <body>
 
-    <div id="toast" class="toast"><div id="toast-title">提示</div><div id="toast-sub">内容</div></div>
+<div id="toast" class="toast"><div id="toast-title">提示</div><div id="toast-sub">内容</div></div>
 
-    <div id="menu-screen" class="screen">
+<!-- 新增：引导界面 -->
+<div id="welcome-screen" onclick="enterMenu()">
+    <h1 class="welcome-title">终山绮大冒险</h1>
+    <div class="welcome-press">-Press to start-</div>
+</div>
+
+<div id="menu-screen" class="screen hidden">
         <h1 class="game-title">终山绮大冒险</h1>
         <p class="subtitle">【占位文本：副标题】</p>
         <div class="menu-buttons">
