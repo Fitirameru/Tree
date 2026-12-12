@@ -46,7 +46,10 @@
                 <label class="switch"><input type="checkbox" id="toggle-show-prob" onchange="toggleShowProbSetting(this.checked)"><span class="slider"></span></label>
             </div>
             <p class="setting-desc">默认开启。在选项中直接显示该事件触发的具体概率。</p>
-        </div>
+            </div>
+
+        <!-- 新增的恢复默认设置按钮 -->
+        <button onclick="resetSettings()" class="btn-secondary" style="margin-top: 20px; border: 1px solid #007aff; color: #007aff; background: transparent;">恢复默认设置</button>
 
         <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
     </div>
