@@ -178,15 +178,11 @@ function useBagItem(index) {
             if (val > 0) { hasPositive = true; let limit = ["精力", "生命", "饥饿值", "口渴值"].includes(key) ? 100 : 999999; if (state[key] < limit) isAllPositiveFull = false; }
         }
         const doUse = () => {
-        // 【修改】先扣除时间（此时如果是0不会变成负数），再结算物品恢复
-        if (itemData.timeCost) addTime(itemData.timeCost);
-    
-          changeState(itemData.effect); 
+            if (itemData.timeCost) addTime(itemData.timeCost);
+            changeState(itemData.effect); 
             state.背包.splice(index, 1);
-    
             let subText = itemData.effectDesc || "已使用";
             showToast(`使用了 ${itemName}`, subText);
-    
             renderBagScreen(); render();
         };
         if (hasPositive && isAllPositiveFull) { showConfirm("属性已满", `确定还要使用 ${itemName} 吗？`, doUse); } else { doUse(); }
@@ -259,14 +255,11 @@ function confirmDelete(slot) { showConfirm("删除存档", `确定要删除存�
 function switchAbilityTab(tab) { document.getElementById('tab-btn-combat').classList.remove('active'); document.getElementById('tab-btn-skill').classList.remove('active'); document.getElementById(`tab-btn-${tab}`).classList.add('active'); const content = document.getElementById('ability-content'); content.innerHTML = ""; if (tab === 'combat') { content.innerHTML = `<div class="sidebar-item"><span>攻击力</span><span class="val">${state.攻击力}</span></div><div class="sidebar-item"><span>防御力</span><span class="val">${state.防御力}</span></div><div class="sidebar-item"><span>暴击率</span><span class="val">${state.暴击率}%</span></div>`; } else { content.innerHTML = `<div class="sidebar-item"><span>采集能力</span><span class="val">${state.采集能力}</span></div>`; } }
 function changeState(effect) { for (let key in effect) { if (key === "天数" || key === "时间" || key === "背包") continue; let newValue = (state[key] || 0) + effect[key]; if (["精力", "生命", "饥饿值", "口渴值"].includes(key)) { if (newValue > 100) newValue = 100; if (newValue < 0) newValue = 0; } state[key] = newValue; } }
 
-// 【修改】平滑时间计算系统（按小时扣除）
 function addTime(hours) {
     if (isGameOver || hours <= 0) return;
     
-    // 每小时消耗量（一天24小时的总消耗除以24）
     const hungerPerHour = 15 / 24;
     const thirstPerHour = 20 / 24;
-    const energyPerHour = 5 / 24;
     
     for (let i = 0; i < hours; i++) {
         state.时间++;
@@ -275,12 +268,17 @@ function addTime(hours) {
             state.天数++;
         }
         
-        // 平滑扣除
         state.饥饿值 = Math.max(0, state.饥饿值 - hungerPerHour);
         state.口渴值 = Math.max(0, state.口渴值 - thirstPerHour);
-        state.精力 = Math.max(0, state.精力 - energyPerHour);
         
-        // 触发结局判定
+        // 【新增】饥渴掉血机制
+        if (state.饥饿值 <= 0) {
+            state.生命 = Math.max(0, state.生命 - 2);
+        }
+        if (state.口渴值 <= 0) {
+            state.生命 = Math.max(0, state.生命 - 3);
+        }
+        
         if (state.生命 <= 0) { isGameOver = true; currentEventId = "game_over_death"; break; }
         if (state.天数 > 50) { isGameOver = true; currentEventId = "ending_50"; break; }
     }
@@ -291,7 +289,6 @@ function formatTime(hour) {
 }
 
 function render() {
-    // 【重构】状态栏改为进度条形式
     const sidebarStats = document.getElementById("sidebar-stats"); sidebarStats.innerHTML = "";
     const statsConfig = [
         { key: '精力', color: '#007aff' },
@@ -302,8 +299,8 @@ function render() {
     
     statsConfig.forEach(cfg => {
         let val = state[cfg.key] || 0;
-        let displayVal = Math.floor(val); // 【退回】界面显示取整
-        let pct = Math.max(0, Math.min(100, val)); // 进度条百分比
+        let displayVal = Math.floor(val); 
+        let pct = Math.max(0, Math.min(100, val)); 
         sidebarStats.innerHTML += `
             <div class="stat-row">
                 <div class="stat-header"><span>${cfg.key}</span><span>${displayVal}</span></div>
@@ -335,6 +332,16 @@ function render() {
         const btn = document.createElement("button"); 
         let btnText = opt.label;
 
+        // 【新增】精力不足拦截逻辑
+        let isEnergyEnough = true;
+        if (opt.energyCost && state.精力 < opt.energyCost) {
+            isEnergyEnough = false;
+            btnText += ` (精力不足)`;
+            btn.disabled = true;
+            btn.style.backgroundColor = '#ccc';
+            btn.style.cursor = 'not-allowed';
+        }
+
         if (opt.action === "searchBeach" && settings.showProb) {
             let finalPosProb = 0.5 * posMultiplier;
             if (finalPosProb > 1) finalPosProb = 1;
@@ -349,6 +356,14 @@ function render() {
         btn.innerText = btnText;
 
         btn.onclick = () => {
+            // 双重安全拦截
+            if (opt.energyCost && state.精力 < opt.energyCost) return;
+
+            // 扣除精力
+            if (opt.energyCost) {
+                state.精力 = Math.max(0, state.精力 - opt.energyCost);
+            }
+
             if (opt.effect) changeState(opt.effect);
             
             if (opt.action === "searchBeach") {
