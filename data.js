@@ -1,29 +1,20 @@
 // 你的游戏初始数值
 const initialState = {
-    好感度: 0,
-    金钱: 50,
-    天数: 1
+    精力: 100,
+    生命: 100,
+    饥饿值: 100,
+    口渴值: 100
 };
 
-// 你的事件库
+// 你的事件库 (后面你想加新事件，就在这个数组里加 {id: "...", text: "...", options: [...]})
 const events = [
     {
         id: "event1",
-        // 如果你有立绘，未来在 assets 文件夹放图后，把文件名填在这里，比如 image: "assets/oc1.png"
         image: null, 
-        text: "今天在街上，你遇到了你的 OC 角色。他/她看起来心情不太好。",
+        text: "今天在街上，你遇到了你的 OC 角色。他/她看起来心情不太好。你打算怎么做？",
         options: [
-            { label: "请他/她喝杯奶茶", effect: { 好感度: 10, 金钱: -15 }, next: "event2" },
-            { label: "假装没看见", effect: { 好感度: -5 }, next: "event1" }
-        ]
-    },
-    {
-        id: "event2",
-        image: null,
-        text: "他/她开心地接过了奶茶，对你笑了笑。",
-        options: [
-            { label: "趁机聊几句", effect: { 好感度: 5 }, next: "event1" },
-            { label: "匆匆告别", effect: { 好感度: 0 }, next: "event1" }
+            { label: "请他/她吃大餐", effect: { 饥饿值: 20, 口渴值: -10 }, next: "event1" },
+            { label: "激烈争吵", effect: { 精力: -20, 生命: -10 }, next: "event1" }
         ]
     }
 ];
