@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>我的OC游戏</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -18,17 +18,35 @@
         </div>
     </div>
 
-    <!-- 2. 游戏主界面 (默认隐藏) -->
+    <!-- 2. 游戏主界面 -->
     <div id="game-screen" class="screen hidden">
-        <div id="stats"></div>
+        
+        <!-- 侧滑遮罩层（点击空白处可以关掉侧边栏） -->
+        <div id="overlay" onclick="toggleSidebar()"></div>
+
+        <!-- 侧边栏状态栏 -->
+        <div id="sidebar">
+            <h3>状态属性</h3>
+            <div id="sidebar-stats">
+                <!-- 这里的数值会由 JS 自动生成 -->
+            </div>
+            <p class="hint-text">点击空白处关闭</p>
+        </div>
+
+        <!-- 游戏主体 -->
+        <div class="game-header">
+            <!-- 一个用来手动呼出侧边栏的小按钮，以防手机滑动失灵 -->
+            <button class="btn-menu" onclick="toggleSidebar()">☰ 状态</button>
+        </div>
+
         <div id="art-box"></div>
         <div id="text"></div>
         <div id="options"></div>
-        <!-- 加个返回按钮方便测试 -->
+        
         <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
     </div>
 
-    <!-- 3. 成就界面 (默认隐藏) -->
+    <!-- 3. 成就界面 -->
     <div id="achievement-screen" class="screen hidden">
         <h2>成就图鉴</h2>
         <p class="achievement-hint">目前还没有解锁任何成就。</p>
