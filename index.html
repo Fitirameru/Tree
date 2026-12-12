@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>终山绮的孤岛</title>
+    <title>终山绮大冒险</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,7 +11,7 @@
     <div id="toast" class="toast"><div id="toast-title">提示</div><div id="toast-sub">内容</div></div>
 
     <div id="menu-screen" class="screen">
-        <h1 class="game-title">终山绮的孤岛</h1>
+        <h1 class="game-title">终山绮大冒险</h1>
         <p class="subtitle">【占位文本：副标题】</p>
         <div class="menu-buttons">
             <button onclick="startNewGame()">开始新游戏</button>
@@ -101,13 +101,13 @@
                 <h3>状态属性</h3>
                 <div id="sidebar-stats"></div>
                 <div class="nav-buttons">
-                    <button onclick="switchSidebarPage('sidebar-abilities')" class="btn-secondary" style="margin-bottom:5px;">能力值 📊</button>
-                    <button onclick="openEquipment()" class="btn-secondary" style="margin-bottom:5px;">装备 🛡️</button>
-                    <button onclick="openBag()" class="btn-secondary">背包 🎒</button>
+                    <button onclick="switchSidebarPage('sidebar-abilities')" class="btn-secondary" style="margin-bottom:5px;">能力值</button>
+                    <button onclick="openEquipment()" class="btn-secondary" style="margin-bottom:5px;">装备</button>
+                    <button onclick="openBag()" class="btn-secondary">背包</button>
                 </div>
                 <div class="save-actions">
                     <p>操作存档：</p>
-                    <div class="save-slots"><button onclick="saveGame(1)">存1</button><button onclick="saveGame(2)">存2</button><button onclick="saveGame(3)">存3</button></div>
+                    <div class="save-slots"><button onclick="saveGame(1)">档位1</button><button onclick="saveGame(2)">档位2</button><button onclick="saveGame(3)">档位3</button></div>
                     <div class="save-slots" style="margin-top:10px;"><button onclick="openLoadModal(true)" class="btn-secondary">读取存档</button></div>
                     <button onclick="confirmExitToMenu()" class="btn-danger" style="margin-top: 15px;">返回主菜单</button>
                 </div>
