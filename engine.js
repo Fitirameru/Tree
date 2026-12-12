@@ -329,23 +329,23 @@ function addTime(hours) {
         if (state.饥饿值 <= 0) { state.生命 = Math.max(0, state.生命 - 2); }
         if (state.口渴值 <= 0) { state.生命 = Math.max(0, state.生命 - 3); }
         
-        // 3. 【新增】理智下降机制
+        // 3. 理智下降机制
         let sanityLoss = 0;
-        // 饥饿或口渴低于20，掉理智
         if (state.饥饿值 <= 20) sanityLoss += 0.5;
         if (state.口渴值 <= 20) sanityLoss += 0.5;
-        // 体感处于失温(<=10)或中暑(>=91)，掉理智
         if (state.体感 <= 10 || state.体感 >= 91) sanityLoss += 1;
-        
-        if (sanityLoss > 0) {
-            state.理智 = Math.max(0, state.理智 - sanityLoss);
+        if (sanityLoss > 0) { state.理智 = Math.max(0, state.理智 - sanityLoss); }
+
+        // 4. 【新增】极度舒适恢复机制
+        // 饥饿>=80 且 口渴>=80 且 体感在36-65(舒适)之间
+        if (state.饥饿值 >= 80 && state.口渴值 >= 80 && state.体感 >= 36 && state.体感 <= 65) {
+            state.生命 = Math.min(100, state.生命 + 0.1); // 缓慢恢复0.1
+            state.理智 = Math.min(100, state.理智 + 0.1);
         }
 
-        // 4. 死亡/结局判定
+        // 5. 死亡/结局判定
         if (state.生命 <= 0) { isGameOver = true; currentEventId = "game_over_death"; break; }
         if (state.天数 > 50) { isGameOver = true; currentEventId = "ending_50"; break; }
-        
-        // 【提示】未来你想加理智归零的结局，就在这里加 if(state.理智 <= 0) { isGameOver = true; currentEventId = "game_over_madness"; }
     }
 }
 
@@ -360,8 +360,8 @@ function render() {
         { key: '生命', color: '#ff3b30' },
         { key: '饥饿值', color: '#ff9500' },
         { key: '口渴值', color: '#5ac8fa' },
-        { key: '理智', color: '#BF00FF' }, // 紫色
-        { key: '体感', color: '#00FF00' }  // 初始绿色
+        { key: '理智', color: '#BF00FF' },
+        { key: '体感', color: '#00FF00' }
     ];
     
     statsConfig.forEach(cfg => {
@@ -373,7 +373,6 @@ function render() {
         let barColor = cfg.color;
         let textStyle = '';
 
-        // 【新增】体感与理智的特殊处理
         if (cfg.key === "体感") {
             if (val <= 10) { displayVal = "失温"; barColor = "#0000FF"; }
             else if (val <= 35) { displayVal = "寒冷"; barColor = "#5ac8fa"; }
@@ -381,14 +380,22 @@ function render() {
             else if (val <= 90) { displayVal = "炎热"; barColor = "#FF8C00"; }
             else { displayVal = "中暑"; barColor = "#FF0000"; }
         } else {
+            // 理智的中度警告（20-40之间，不包含20，因为20以下是红色）
+            if (cfg.key === "理智" && val > 20 && val <= 40) {
+                textStyle = 'style="color: #ff8c00; font-weight: bold;"'; // 橙色
+                warningText = "理智处于较低水平，建议寻找平复心境的方法。";
+                // 为了能显示这个提示，我们借用 isDanger 的机制，但不把数字变红
+                isDanger = true; 
+            }
+            
+            // 极度危险警告（<=20）
             if (val <= 20) {
                 if (cfg.key === "生命") { isDanger = true; warningText = "生命值目前正处于危险的低水平，可以通过治疗或消除负面状态来恢复。"; }
                 else if (cfg.key === "饥饿值") { isDanger = true; warningText = "饥饿值目前正处于危险的低水平，可以通过寻找并食用食物来恢复。"; }
                 else if (cfg.key === "口渴值") { isDanger = true; warningText = "口渴值目前正处于危险的低水平，可以通过寻找并饮用淡水来恢复。"; }
                 else if (cfg.key === "理智") { isDanger = true; warningText = "理智值目前正处于危险的低水平，可能会引发未知的危险，请尽快寻找恢复理智的方法。"; }
-            }
-            if (isDanger) {
-                textStyle = 'style="color: #ff3b30; font-weight: bold;"';
+                
+                if (isDanger) textStyle = 'style="color: #ff3b30; font-weight: bold;"';
             }
         }
 
@@ -400,6 +407,11 @@ function render() {
             </div>
         `;
     });
+
+    // 【新增】全局舒适恢复提示（加在所有条条的最下方）
+    if (state.饥饿值 >= 80 && state.口渴值 >= 80 && state.体感 >= 36 && state.体感 <= 65) {
+        sidebarStats.innerHTML += `<div class="stat-warning" style="color: #00FF00; margin-top: 15px; text-align: center;">当前身体状态非常舒适，生命与理智正在缓慢恢复。</div>`;
+    }
 
     document.getElementById("day-display").innerText = `第 ${state.天数} 天 ${formatTime(state.时间)}`;
     
@@ -469,11 +481,7 @@ function render() {
 
         btn.onclick = () => {
             if (opt.energyCost && state.精力 < opt.energyCost) return;
-
-            if (opt.energyCost) {
-                state.精力 = Math.max(0, state.精力 - opt.energyCost);
-            }
-
+            if (opt.energyCost) { state.精力 = Math.max(0, state.精力 - opt.energyCost); }
             if (opt.effect) changeState(opt.effect);
             
             if (opt.action === "searchBeach") {
@@ -518,18 +526,13 @@ function render() {
 
             if (opt.action === "rest") {
                 if (!state.触发过帆布袋事件) { state.触发过帆布袋事件 = true; state.装备的容器 = "帆布袋"; state.背包上限 += itemDatabase["帆布袋"].capacity; unlockItem("帆布袋"); currentEventId = "rest_bag"; 
-                
-                if (opt.timeCost) addTime(opt.timeCost);
-                render(); return; } 
+                if (opt.timeCost) addTime(opt.timeCost); render(); return; } 
                 else { currentEventId = "rest_normal"; 
-                if (opt.timeCost) addTime(opt.timeCost);
-                render(); return; }
+                if (opt.timeCost) addTime(opt.timeCost); render(); return; }
             }
 
             if (opt.timeCost) addTime(opt.timeCost);
-
             if (isGameOver) { render(); return; }
-
             if (opt.next) currentEventId = opt.next; render(); 
         };
         optionsDiv.appendChild(btn);
