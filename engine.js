@@ -16,8 +16,30 @@ function loadSettings() {
     document.getElementById('toggle-show-prob').checked = settings.showProb;
 }
 function toggleConfirmSetting(val) { settings.confirmBeforeAction = val; localStorage.setItem('oc_game_settings', JSON.stringify(settings)); }
-function toggleShowProbSetting(val) { settings.showProb = val; localStorage.setItem('oc_game_settings', JSON.stringify(settings)); render(); }
+function toggleShowProbSetting(val) {
+    settings.showProb = val;
+    localStorage.setItem('oc_game_settings', JSON.stringify(settings));
+    render(); 
+}
 
+// 【新增】恢复默认设置
+function resetSettings() {
+    // 恢复默认值（与灰字说明保持完全一致）
+    settings.confirmBeforeAction = true;
+    settings.showProb = true;
+    
+    // 更新界面上的开关状态
+    document.getElementById('toggle-confirm').checked = true;
+    document.getElementById('toggle-show-prob').checked = true;
+    
+    // 保存到本地
+    localStorage.setItem('oc_game_settings', JSON.stringify(settings));
+    
+    // 触发一下重新渲染（让概率文本显示出来）
+    render();
+    
+    showToast("设置已重置", "所有选项已恢复为默认开启状态");
+}
 function showScreen(screenId) { document.querySelectorAll('.screen').forEach(el => el.classList.add('hidden')); document.getElementById(screenId).classList.remove('hidden'); }
 function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); document.getElementById('overlay').classList.toggle('active'); }
 function switchSidebarPage(pageId) { document.querySelectorAll('.sidebar-page').forEach(el => el.classList.add('hidden')); document.getElementById(pageId).classList.remove('hidden'); if (pageId === 'sidebar-abilities') switchAbilityTab('combat'); }
