@@ -170,10 +170,52 @@ function unequipContainer() {
 function useBagItem(index) {
     const itemName = state.背包[index];
     const itemData = itemDatabase[itemName];
+    
     if (itemData && itemData.effect) {
-        changeState(itemData.effect); 
-        state.背包.splice(index, 1);
-        renderBagScreen(); render();
+        // 1. 检查物品增加的正面属性是否全满
+        let hasPositive = false;
+        let isAllPositiveFull = true;
+        for (let key in itemData.effect) {
+            let val = itemData.effect[key];
+            if (val > 0) {
+                hasPositive = true;
+                let limit = ["精力", "生命", "饥饿值", "口渴值"].includes(key) ? 100 : 999999;
+                if (state[key] < limit) isAllPositiveFull = false;
+            }
+        }
+
+        // 2. 核心使用逻辑
+        const doUse = () => {
+            // 记录使用前的状态
+            const oldState = JSON.parse(JSON.stringify(state)); 
+            // 改变数值
+            changeState(itemData.effect); 
+            // 扣除物品
+            state.背包.splice(index, 1);
+            
+            // 3. 计算实际发生的变化（防止溢出100后提示错误）
+            let actualChanges = [];
+            for (let key in itemData.effect) {
+                let diff = state[key] - oldState[key];
+                if (diff !== 0) {
+                    actualChanges.push(`${key}${diff > 0 ? '+' : ''}${diff}`);
+                }
+            }
+            
+            // 4. 弹出右上角美观提示
+            let msg = actualChanges.length > 0 ? `${actualChanges.join('，')}` : `属性已是满值，无变化`;
+            showToast(`使用了 ${itemName}`, msg);
+            
+            renderBagScreen(); 
+            render();
+        };
+
+        // 5. 拦截判定（受设置开关控制）
+        if (hasPositive && isAllPositiveFull) {
+            showConfirm("属性已满", `当前增加的属性已经全满，确定还要使用 ${itemName} 吗？`, doUse);
+        } else {
+            doUse();
+        }
     }
 }
 function dropBagItem(index) {
