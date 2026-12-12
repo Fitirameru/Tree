@@ -3,7 +3,20 @@
     src: url('zpix.ttf') format('truetype'); 
 }
 
-body { font-family: system-ui, -apple-system, sans-serif; background-color: #f5f5f7; color: #333; margin: 0; padding: 20px; display: flex; justify-content: center; overflow-x: hidden; }
+body { 
+    font-family: 'PixelFont', sans-serif; 
+    -webkit-font-smoothing: none; /* 让像素边缘清晰，不发虚 */
+    font-smooth: never;
+    
+    /* 下面是你原来的代码，千万别删，原样保留 */
+    background-color: #f5f5f7; 
+    color: #333; 
+    margin: 0; 
+    padding: 20px; 
+    display: flex; 
+    justify-content: center; 
+    overflow-x: hidden; 
+}
 .screen { max-width: 600px; width: 100%; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); box-sizing: border-box; position: relative; min-height: 80vh; }
 .hidden { display: none !important; }
 .game-title { text-align: center; color: #1d1d1f; margin-top: 40px; font-size: 28px; }
