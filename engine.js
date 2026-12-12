@@ -3,29 +3,36 @@ let currentEventId = "event1";
 
 // 界面切换函数
 function showScreen(screenId) {
-    // 1. 隐藏所有界面
-    document.querySelectorAll('.screen').forEach(el => {
-        el.classList.add('hidden');
-    });
-    // 2. 显示指定的界面
+    document.querySelectorAll('.screen').forEach(el => el.classList.add('hidden'));
     document.getElementById(screenId).classList.remove('hidden');
 }
 
-// 点击“进入游戏”时调用
+// 开启/关闭侧边栏
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    sidebar.classList.toggle('active');
+    overlay.classList.toggle('active');
+}
+
+// 点击“进入游戏”
 function startGame() {
     showScreen('game-screen');
-    render(); // 切换过去后，重新渲染一次当前游戏状态
+    render(); 
 }
 
 // 游戏渲染逻辑
 function render() {
-    // 1. 渲染数值
-    const statsDiv = document.getElementById("stats");
-    statsDiv.innerHTML = "";
+    // 1. 渲染侧边栏数值
+    const sidebarStats = document.getElementById("sidebar-stats");
+    sidebarStats.innerHTML = "";
     for (let key in state) {
-        if (key !== "天数") { 
-            statsDiv.innerHTML += `<span>${key}：<b>${state[key]}</b></span>`;
-        }
+        sidebarStats.innerHTML += `
+            <div class="sidebar-item">
+                <span>${key}</span>
+                <span class="val">${state[key]}</span>
+            </div>
+        `;
     }
 
     // 2. 找到当前事件
@@ -33,11 +40,7 @@ function render() {
 
     // 3. 渲染立绘
     const artBox = document.getElementById("art-box");
-    if (currentEvent.image) {
-        artBox.innerHTML = `<img src="${currentEvent.image}" alt="立绘">`;
-    } else {
-        artBox.innerHTML = "";
-    }
+    artBox.innerHTML = currentEvent.image ? `<img src="${currentEvent.image}" alt="立绘">` : "";
 
     // 4. 渲染文本
     document.getElementById("text").innerText = currentEvent.text;
@@ -51,18 +54,48 @@ function render() {
         btn.onclick = () => {
             if (opt.effect) {
                 for (let key in opt.effect) {
-                    state[key] = (state[key] || 0) + opt.effect[key];
+                    // 结算数值，并强制限制在 0 - 100 之间
+                    let newValue = (state[key] || 0) + opt.effect[key];
+                    if (newValue > 100) newValue = 100;
+                    if (newValue < 0) newValue = 0;
+                    state[key] = newValue;
                 }
             }
-            if (opt.next) {
-                currentEventId = opt.next;
-            }
-            state.天数 += 1;
+            if (opt.next) currentEventId = opt.next;
             render(); 
         };
         optionsDiv.appendChild(btn);
     });
 }
 
-// 注意：这里我们删掉了原本最后一行直接调用的 render();
-// 现在游戏加载后，默认显示的是菜单界面，不立刻渲染，直到玩家点进游戏。
+// ===== 监听手机滑动操作 =====
+let touchStartX = 0;
+let touchEndX = 0;
+
+document.addEventListener('touchstart', e => {
+    touchStartX = e.changedTouches[0].screenX;
+});
+
+document.addEventListener('touchend', e => {
+    touchEndX = e.changedTouches[0].screenX;
+    handleSwipe();
+});
+
+function handleSwipe() {
+    const gameScreen = document.getElementById('game-screen');
+    // 只有在游戏界面才允许滑动呼出
+    if (gameScreen.classList.contains('hidden')) return;
+
+    const sidebar = document.getElementById('sidebar');
+    const swipeDistance = touchEndX - touchStartX;
+
+    // 如果向右滑动距离超过 50 像素，并且侧边栏没开，就打开它
+    // (通常侧边栏在左边，所以从左边往右划是打开)
+    if (swipeDistance > 50 && !sidebar.classList.contains('active')) {
+        toggleSidebar();
+    }
+    // 如果向左滑动距离超过 50 像素，并且侧边栏是打开的，就关上它
+    else if (swipeDistance < -50 && sidebar.classList.contains('active')) {
+        toggleSidebar();
+    }
+}
