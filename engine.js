@@ -535,8 +535,22 @@ function render() {
             if (isGameOver) { render(); return; }
             if (opt.next) currentEventId = opt.next; render(); 
         };
-        optionsDiv.appendChild(btn);
+            optionsDiv.appendChild(btn);
     });
+
+    // 【新增】理智危险时的乱码特效
+    if (state.理智 <= 20) {
+        // 对整个游戏界面和侧边栏生效
+        const gameScreen = document.getElementById('game-screen');
+        if (gameScreen && !gameScreen.classList.contains('hidden')) {
+            applyMadnessEffect(gameScreen);
+        }
+        
+        const sidebar = document.getElementById('sidebar');
+        if (sidebar) {
+            applyMadnessEffect(sidebar);
+        }
+    }
 }
 
 let touchStartX = 0; let touchEndX = 0;
