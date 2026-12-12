@@ -191,8 +191,8 @@ button:active { filter: brightness(0.8); }
 .explore-card { background: #000; border: 1px solid #555; padding: 15px; }
 .explore-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: bold; font-size: 16px; color: #fff; }
 .explore-bar { display: flex; gap: 2px; height: 12px; margin-bottom: 10px; }
-.explore-segment { flex: 1; background: #333; border: 1px solid #555; }
-.explore-segment.filled { background: #fff; border-color: #fff; }
+.explore-segment { flex: 1; background: #333; border: 1px solid #555; overflow: hidden; }
+.explore-segment .fill { height: 100%; background: #fff; transition: width 0.3s ease; }
 .explore-details { font-size: 13px; line-height: 1.6; }
 .explore-details p { margin: 4px 0; }
 .explore-details .text-gray { color: #aaaaaa; }
