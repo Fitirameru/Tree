@@ -20,7 +20,7 @@
         <p class="subtitle">【占位文本：副标题】</p>
         <div class="menu-buttons">
             <button onclick="startNewGame()">开始新游戏</button>
-            <button onclick="openLoadModal()" class="btn-secondary">读取存档</button>
+            <button onclick="openSlotModal('load', false)" class="btn-secondary">读取存档</button>
             <button onclick="openCodex()" class="btn-secondary">查看图鉴</button>
             <button onclick="showScreen('settings-screen')" class="btn-secondary">设置</button>
         </div>
@@ -122,9 +122,8 @@
                     <button onclick="openExploration()" class="btn-secondary">探索</button>
                 </div>
                 <div class="save-actions">
-                    <p>操作存档：</p>
-                    <div class="save-slots"><button onclick="saveGame(1)">存1</button><button onclick="saveGame(2)">存2</button><button onclick="saveGame(3)">存3</button></div>
-                    <div class="save-slots" style="margin-top:10px;"><button onclick="openLoadModal(true)" class="btn-secondary">读取存档</button></div>
+                    <div class="save-slots" style="margin-top:10px;"><button onclick="openSlotModal('save', true)" class="btn-secondary">保存进度</button></div>
+                    <div class="save-slots" style="margin-top:10px;"><button onclick="openSlotModal('load', true)" class="btn-secondary">读取存档</button></div>
                     <button onclick="confirmExitToMenu()" class="btn-danger" style="margin-top: 15px;">返回主菜单</button>
                 </div>
             </div>
@@ -137,7 +136,7 @@
         </div>
         <div class="game-header">
             <button class="btn-menu" onclick="toggleSidebar()">☰ 菜单</button>
-            <div style="text-align: right;">
+            <div style="text-align: right; line-height: 1.4;">
                 <div id="day-display" style="font-weight:bold; color: #4169E1; font-size:16px;">第 1 天 08:00</div>
                 <div id="location-display" style="font-size:12px; color:#aaaaaa;">当前地区：海滩</div>
             </div>
