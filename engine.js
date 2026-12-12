@@ -487,12 +487,12 @@ function render() {
         let finalPosProb = 0.5 * posMultiplier;
         if (finalPosProb > 1) finalPosProb = 1;
         if (finalPosProb < 0) finalPosProb = 0;
-        descParts.push(`<span style="color:#fff;">概率：</span><span style="color:#4169E1;">${Math.round(finalPosProb * 100)}%</span>`);
+        descParts.push(`<span style="color:#ffffff;">概率：</span><span style="color:#4169E1;">${Math.round(finalPosProb * 100)}%</span>`);
     }
     
     // 耗时
     if (opt.timeCost && opt.timeCost > 0) {
-        descParts.push(`<span style="color:#fff;">耗时：</span><span style="color:#4169E1;">${opt.timeCost}小时</span>`);
+        descParts.push(`<span style="color:#ffffff;">耗时：</span><span style="color:#4169E1;">${opt.timeCost}小时</span>`);
     }
     
     // 精力不足提示
@@ -501,14 +501,20 @@ function render() {
         isEnergyEnough = false;
         descParts.push(`<span style="color:#ff3b30;">精力不足</span>`);
         btn.disabled = true;
-        btn.style.backgroundColor = '#222222'; // 禁用状态的底色
-        btn.style.border = '1px solid #555';
+        // 禁用状态的底色：深灰
+        btn.style.backgroundColor = '#222222'; 
+        btn.style.border = '1px dashed #555555';
+    } else {
+        // 【新增】正常按钮强制变成黑底白框
+        btn.style.backgroundColor = '#000000'; 
+        btn.style.border = '1px solid #ffffff';
     }
 
     // 3. 拼接按钮内部的 HTML
-    let btnHTML = `<div style="font-size:16px; font-weight:bold; margin-bottom: 4px;">${actionName}</div>`;
+    let btnHTML = `<div style="font-size:16px; font-weight:bold; margin-bottom: 6px; color: #ffffff;">${actionName}</div>`;
     if (descParts.length > 0) {
-        let separator = `<span style="color:#666; margin:0 6px;">│</span>`;
+        // 把竖线改成白色/浅灰色，提高可见度
+        let separator = `<span style="color:#aaaaaa; margin:0 8px;">│</span>`;
         btnHTML += `<div style="font-size:12px; font-weight:normal; line-height:1.5;">${descParts.join(separator)}</div>`;
     }
     btn.innerHTML = btnHTML;
