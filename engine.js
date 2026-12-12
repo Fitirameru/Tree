@@ -299,8 +299,8 @@ function render() {
     
     statsConfig.forEach(cfg => {
         let val = state[cfg.key] || 0;
-        let displayVal = Math.floor(val); 
-        let pct = Math.max(0, Math.min(100, val)); 
+        let displayVal = Math.floor(val); // 【退回】界面显示取整
+        let pct = Math.max(0, Math.min(100, val)); // 进度条百分比
         sidebarStats.innerHTML += `
             <div class="stat-row">
                 <div class="stat-header"><span>${cfg.key}</span><span>${displayVal}</span></div>
