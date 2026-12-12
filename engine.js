@@ -1,6 +1,28 @@
 let state = { ...initialState };
 let currentEventId = "start";
 let isGameOver = false;
+let currentLoadContext = 'menu'; // 记录读档是从菜单来的，还是游戏里来的
+
+// --- 设置系统 ---
+let settings = {
+    confirmBeforeAction: true
+};
+
+// 启动时加载设置
+function loadSettings() {
+    const saved = localStorage.getItem('oc_game_settings');
+    if (saved) {
+        settings = JSON.parse(saved);
+    }
+    // 更新UI开关状态
+    const toggle = document.getElementById('toggle-confirm');
+    if (toggle) toggle.checked = settings.confirmBeforeAction;
+}
+
+function toggleConfirmSetting(val) {
+    settings.confirmBeforeAction = val;
+    localStorage.setItem('oc_game_settings', JSON.stringify(settings));
+}
 
 // --- 界面切换 ---
 function showScreen(screenId) {
@@ -8,113 +30,155 @@ function showScreen(screenId) {
     document.getElementById(screenId).classList.remove('hidden');
 }
 
-// --- 侧边栏 ---
 function toggleSidebar() {
     document.getElementById('sidebar').classList.toggle('active');
     document.getElementById('overlay').classList.toggle('active');
 }
 
+function closeModal(modalId) {
+    document.getElementById(modalId).classList.add('hidden');
+}
+
 // ==========================================
-// 新增：剧情系统
+// 通用弹窗控制
+// ==========================================
+function showConfirm(title, msg, onConfirm) {
+    if (!settings.confirmBeforeAction) {
+        // 如果关了提示，直接执行
+        onConfirm();
+        return;
+    }
+    document.getElementById('confirm-title').innerText = title;
+    document.getElementById('confirm-msg').innerText = msg;
+    
+    const btnYes = document.getElementById('btn-confirm-yes');
+    // 移除旧的监听器，绑定新的
+    const newBtnYes = btnYes.cloneNode(true);
+    btnYes.parentNode.replaceChild(newBtnYes, btnYes);
+    
+    newBtnYes.onclick = () => {
+        closeModal('confirm-modal');
+        onConfirm();
+    };
+    
+    document.getElementById('confirm-modal').classList.remove('hidden');
+}
+
+// ==========================================
+// 剧情系统
 // ==========================================
 let prologueIndex = 0;
-
 function startNewGame() {
     state = { ...initialState };
     currentEventId = "start";
     isGameOver = false;
     prologueIndex = 0;
-    
     showScreen('prologue-screen');
     renderPrologue();
 }
-
 function renderPrologue() {
-    if (prologueIndex < prologueData.length) {
-        document.getElementById('prologue-text').innerText = prologueData[prologueIndex];
-    }
+    if (prologueIndex < prologueData.length) document.getElementById('prologue-text').innerText = prologueData[prologueIndex];
 }
-
 function nextPrologue() {
     prologueIndex++;
-    if (prologueIndex >= prologueData.length) {
-        // 剧情播完，进入游戏
-        showScreen('game-screen');
-        render();
-    } else {
-        renderPrologue();
-    }
+    if (prologueIndex >= prologueData.length) { showScreen('game-screen'); render(); }
+    else renderPrologue();
 }
-
-// 跳过剧情 (注意传了 event，防止点击按钮时冒泡触发了 nextPrologue)
 function skipPrologue(e) {
     if (e) e.stopPropagation(); 
     prologueIndex = prologueData.length;
-    showScreen('game-screen');
-    render();
+    showScreen('game-screen'); render();
 }
 
 // ==========================================
-// 新增：存档与读档系统
+// 存档与读档系统
 // ==========================================
+// 游戏内存档
 function saveGame(slot) {
-    // 收集当前所有的游戏状态
-    const saveData = {
-        state: state,
-        currentEventId: currentEventId,
-        isGameOver: isGameOver,
-        timestamp: Date.now()
+    const saveData = { state: state, currentEventId: currentEventId, isGameOver: isGameOver, timestamp: Date.now() };
+    const doSave = () => {
+        localStorage.setItem(`oc_game_save_${slot}`, JSON.stringify(saveData));
+        alert(`【存档成功】已保存到存档位 ${slot}`);
     };
-    // 转成字符串存进浏览器的 localStorage
-    localStorage.setItem(`oc_game_save_${slot}`, JSON.stringify(saveData));
-    alert(`【存档成功】已保存到存档位 ${slot}`);
+
+    // 检查是否已有存档
+    if (localStorage.getItem(`oc_game_save_${slot}`)) {
+        showConfirm("覆盖存档", `存档 ${slot} 已经有记录了，确定要覆盖吗？`, doSave);
+    } else {
+        doSave();
+    }
 }
 
-function openLoadModal() {
+// 打开读档界面（isFromGame 区分是主菜单打开的还是侧边栏打开的）
+function openLoadModal(isFromGame = false) {
+    currentLoadContext = isFromGame ? 'game' : 'menu';
     const slotsDiv = document.getElementById('load-slots');
     slotsDiv.innerHTML = "";
     
     for (let i = 1; i <= 3; i++) {
         const saved = localStorage.getItem(`oc_game_save_${i}`);
+        const container = document.createElement("div");
+        container.className = "slot-container";
+
         const btn = document.createElement("button");
+        btn.className = "slot-btn";
         
         if (saved) {
             const data = JSON.parse(saved);
-            const date = new Date(data.timestamp).toLocaleString();
+            const date = new Date(data.timestamp).toLocaleDateString();
             btn.innerText = `存档 ${i}：第 ${data.state.天数} 天 (${date})`;
-            btn.onclick = () => loadGame(i);
+            btn.onclick = () => confirmLoad(i);
         } else {
             btn.innerText = `存档 ${i}：空`;
-            btn.style.color = "#aaa";
+            btn.classList.add("empty");
             btn.disabled = true;
         }
-        slotsDiv.appendChild(btn);
+        container.appendChild(btn);
+
+        // 如果有存档，追加删除按钮
+        if (saved) {
+            const delBtn = document.createElement("button");
+            delBtn.className = "btn-delete";
+            delBtn.innerText = "删除";
+            delBtn.onclick = () => confirmDelete(i);
+            container.appendChild(delBtn);
+        }
+        slotsDiv.appendChild(container);
     }
-    
     document.getElementById('load-modal').classList.remove('hidden');
 }
 
-function closeLoadModal() {
-    document.getElementById('load-modal').classList.add('hidden');
+// 确认读档
+function confirmLoad(slot) {
+    const doLoad = () => {
+        const data = JSON.parse(localStorage.getItem(`oc_game_save_${slot}`));
+        state = data.state;
+        currentEventId = data.currentEventId;
+        isGameOver = data.isGameOver;
+        
+        closeModal('load-modal');
+        toggleSidebar(); // 如果在游戏里读的档，把侧边栏关掉
+        showScreen('game-screen');
+        render();
+    };
+
+    if (currentLoadContext === 'game') {
+        showConfirm("读取存档", "读取后当前进度将会丢失，且无法恢复，确定要读取吗？", doLoad);
+    } else {
+        doLoad(); // 主菜单点读档不需要警告
+    }
 }
 
-function loadGame(slot) {
-    const saved = localStorage.getItem(`oc_game_save_${slot}`);
-    if (!saved) return;
-    
-    const data = JSON.parse(saved);
-    // 恢复所有数据
-    state = data.state;
-    currentEventId = data.currentEventId;
-    isGameOver = data.isGameOver;
-    
-    closeLoadModal();
-    showScreen('game-screen');
-    render();
+// 确认删除
+function confirmDelete(slot) {
+    showConfirm("删除存档", `确定要删除存档 ${slot} 吗？此操作无法撤销。`, () => {
+        localStorage.removeItem(`oc_game_save_${slot}`);
+        openLoadModal(currentLoadContext === 'game'); // 刷新列表
+    });
 }
 
 // ==========================================
-// 游戏核心逻辑
+// 核心游戏逻辑
 // ==========================================
 function changeState(effect) {
     for (let key in effect) {
@@ -133,46 +197,26 @@ function goToNextDay() {
     state.精力 = Math.max(0, state.精力 - 5);
     state.天数++;
 
-    if (state.生命 <= 0) {
-        isGameOver = true;
-        currentEventId = "game_over_death";
-    } else if (state.天数 > 50) {
-        isGameOver = true;
-        currentEventId = "ending_50";
-    } else {
-        currentEventId = "start"; 
-    }
+    if (state.生命 <= 0) { isGameOver = true; currentEventId = "game_over_death"; }
+    else if (state.天数 > 50) { isGameOver = true; currentEventId = "ending_50"; }
+    else { currentEventId = "start"; }
     render();
 }
 
 function render() {
-    // 1. 侧边栏数值
     const sidebarStats = document.getElementById("sidebar-stats");
     sidebarStats.innerHTML = "";
     for (let key in state) {
         if (key === "天数") continue;
-        sidebarStats.innerHTML += `
-            <div class="sidebar-item">
-                <span>${key}</span>
-                <span class="val">${state[key]}</span>
-            </div>
-        `;
+        sidebarStats.innerHTML += `<div class="sidebar-item"><span>${key}</span><span class="val">${state[key]}</span></div>`;
     }
 
-    // 2. 顶部天数
     document.getElementById("day-display").innerText = `第 ${state.天数} 天`;
-
-    // 3. 找事件
     const currentEvent = events.find(e => e.id === currentEventId) || events[0];
-
-    // 4. 立绘
     const artBox = document.getElementById("art-box");
     artBox.innerHTML = currentEvent.image ? `<img src="${currentEvent.image}" alt="立绘">` : "";
-
-    // 5. 文本
     document.getElementById("text").innerText = currentEvent.text;
 
-    // 6. 选项
     const optionsDiv = document.getElementById("options");
     optionsDiv.innerHTML = "";
 
@@ -182,11 +226,7 @@ function render() {
             btn.innerText = opt.label;
             btn.onclick = () => {
                 if (opt.next === "restart") showScreen('menu-screen');
-                else {
-                    if (opt.effect) changeState(opt.effect);
-                    currentEventId = opt.next;
-                    render();
-                }
+                else { if (opt.effect) changeState(opt.effect); currentEventId = opt.next; render(); }
             };
             optionsDiv.appendChild(btn);
         });
@@ -213,8 +253,7 @@ function render() {
 }
 
 // --- 滑动监听 ---
-let touchStartX = 0;
-let touchEndX = 0;
+let touchStartX = 0; let touchEndX = 0;
 document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; });
 document.addEventListener('touchend', e => { 
     touchEndX = e.changedTouches[0].screenX;
@@ -225,3 +264,6 @@ document.addEventListener('touchend', e => {
     if (swipeDistance > 50 && !sidebar.classList.contains('active')) toggleSidebar();
     else if (swipeDistance < -50 && sidebar.classList.contains('active')) toggleSidebar();
 });
+
+// 初始化
+loadSettings();
