@@ -1,19 +1,26 @@
 const itemDatabase = {
+    "幸运项链": {
+        name: "幸运项链",
+        codexDesc: "【占位文本：图鉴描述。一条闪闪发光的项链，似乎能带来好运。】",
+        bagDesc: "【占位文本：背包描述。装备后提升正面事件概率。】",
+        equipType: "饰品", 
+        buffs: { 正面概率: 0.1, 负面概率: -0.1 } 
+    },
     "椰子": { 
         name: "椰子", 
-        codexDesc: "【占位文本：图鉴描述。一颗坚硬的椰子，外壳被海水冲刷得很光滑。在这个荒岛上，它是难得的水源。】", 
-        bagDesc: "【占位文本：背包描述。能解渴。】", 
+        codexDesc: "【占位文本：图鉴描述。】", 
+        bagDesc: "【占位文本：能解渴。】", 
         effect: { 饥饿值: 20, 口渴值: 20 } 
     },
     "贝壳": { 
         name: "贝壳", 
-        codexDesc: "【占位文本：图鉴描述。海滩上随处可见的漂亮贝壳，暂时不知道有什么用。】", 
-        bagDesc: "【占位文本：背包描述。不能吃。】", 
-        effect: {} // 目前没有效果
+        codexDesc: "【占位文本：图鉴描述。】", 
+        bagDesc: "【占位文本：不能吃。】", 
+        effect: {} 
     },
     "帆布袋": {
         name: "帆布袋",
-        codexDesc: "【占位文本：图鉴描述。一个不知是谁留下的帆布袋，虽然旧但很结实。】",
+        codexDesc: "【占位文本：图鉴描述。】",
         bagDesc: "【占位文本：装备后增加背包容量。】",
         isContainer: true, 
         capacity: 30       
@@ -21,57 +28,32 @@ const itemDatabase = {
 };
 
 const eventDatabase = {
-    "evt_beach": { name: "海滩搜寻", desc: "【占位文本：在海滩上仔细翻找，试图寻找有用的物资。】" },
-    "evt_rest": { name: "树林休息", desc: "【占位文本：在树林里找个安全的地方休息。】" }
+    "evt_beach": { name: "海滩搜寻", desc: "【占位文本：在海滩上仔细翻找。】" }
 };
-
-const characterDatabase = {
-    "char_qi": { name: "终山绮", desc: "【占位文本：有着紫色长发的测绘专家。】" }
-};
+const characterDatabase = { "char_qi": { name: "终山绮", desc: "【占位文本：】" } };
 
 const initialState = {
     天数: 1, 精力: 100, 生命: 100, 饥饿值: 100, 口渴值: 100,
     攻击力: 0, 防御力: 0, 暴击率: 0, 采集能力: 0,
-    背包: [],
+    背包: ["幸运项链"], 
     背包上限: 20,         
     装备的容器: null,     
-    触发过帆布袋事件: false 
+    触发过帆布袋事件: false,
+    装备栏: { 头部: null, 身体: null, 左手: null, 右手: null, 鞋子: null, 饰品: null }
 };
 
-const prologueData = [
-    "【占位文本：第 1 屏 - 在无垠的深海上……】",
-    "【占位文本：第 2 屏 - 当她再次睁开眼时……】",
-    "【占位文本：第 3 屏 - “有人吗……”】"
-];
+const prologueData = ["【占位文本：剧情占位……】"];
 
 const events = [
     {
-        id: "start",
-        image: null, 
-        text: "【占位文本：流落荒岛的第一天】",
+        id: "start", image: null, text: "【占位文本：流落荒岛】",
         options: [
-            { label: "【去海滩寻找物资】", effect: { 精力: -15, 饥饿值: -10, 口渴值: -15 }, action: "searchBeach", next: "beach_result", probDesc: " (捡到物品: 50%)" },
-            { label: "【在树林里休息】", effect: { 精力: 20, 饥饿值: -5, 口渴值: -5 }, action: "rest", next: "rest_normal" }
+            // 【修改】去掉了写死的 probDesc
+            { label: "【去海滩】", effect: { 精力: -15, 饥饿值: -10, 口渴值: -15 }, action: "searchBeach", next: "beach_result" },
+            { label: "【休息】", effect: { 精力: 20 }, action: "rest", next: "rest_normal" }
         ]
     },
-    {
-        id: "beach_result", image: null, text: "正在搜寻……",
-        options: [{ label: "【带着结果返回】", next: "start" }]
-    },
-    {
-        id: "rest_normal", image: null, text: "【占位文本：你躲在树荫下休息，恢复了少许精力。】",
-        options: [{ label: "【回到沙滩】", next: "start" }]
-    },
-    {
-        id: "rest_bag", image: null, text: "【占位文本：你正准备休息，突然在草丛里发现了一个不知是谁扔掉的帆布袋。你把它捡了起来并装备上，背包容量增加了！】",
-        options: [{ label: "【回到沙滩】", next: "start" }]
-    },
-    {
-        id: "game_over_death", image: null, text: "【占位文本：终山绮倒在了荒岛上……（Game Over）】",
-        options: [{ label: "返回主菜单", next: "restart" }]
-    },
-    {
-        id: "ending_50", image: null, text: "【占位文本：第 50 天。海平线上终于出现了船只……（结局达成）】",
-        options: [{ label: "返回主菜单", next: "restart" }]
-    }
-];
+    { id: "beach_result", image: null, text: "正在搜寻……", options: [{ label: "返回", next: "start" }] },
+    { id: "rest_normal", image: null, text: "你休息了一下。", options: [{ label: "返回", next: "start" }] },
+    { id: "rest_bag", image: null, text: "你捡到了帆布袋！", options: [{ label: "返回", next: "start" }] }
+]
