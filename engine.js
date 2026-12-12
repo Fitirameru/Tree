@@ -350,7 +350,7 @@ function openSlotModal(mode, isFromGame = false) {
         
         if (saved) {
             const data = JSON.parse(saved); 
-            btn.innerText = `存档 ${i}：第 ${data.state.天数} 天`;
+            btn.innerText = `存档 ${i}：第 ${data.state.天数} 天 - ${data.state.当前地区 || "未知"}`;
             btn.onclick = () => {
                 if (currentSlotMode === 'save') saveGame(i);
                 else confirmLoad(i);
