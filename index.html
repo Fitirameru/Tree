@@ -91,7 +91,6 @@
             <div class="equip-box"><span>鞋子</span><div id="slot-shoes"></div></div>
             <div class="equip-box"><span>饰品</span><div id="slot-accessory"></div></div>
         </div>
-        <!-- 【新增】装备总加成面板 -->
         <div id="equip-total-bonus"></div>
     </div>
 
@@ -99,7 +98,17 @@
         <button onclick="showScreen('game-screen')" class="btn-back-small">⬅ 返回游戏</button>
         <h2 style="text-align:center;">我的背包</h2>
         <div class="equip-section"><h3>装备的容器</h3><div id="equip-slot"></div></div>
-        <div class="item-section"><h3>物品 <span id="bag-count">(0kg / 20kg)</span></h3><div id="bag-list" class="bag-list"></div></div>
+        <div class="item-section">
+            <h3>物品 <span id="bag-count">(0kg / 20kg)</span></h3>
+            <!-- 【新增】背包分类选项卡 -->
+            <div class="tab-buttons" id="bag-tabs">
+                <button id="bag-tab-all" onclick="switchBagTab('全部')" class="active">全部</button>
+                <button id="bag-tab-equip" onclick="switchBagTab('装备')">装备</button>
+                <button id="bag-tab-consumable" onclick="switchBagTab('消耗品')">消耗品</button>
+                <button id="bag-tab-important" onclick="switchBagTab('重要物品')">重要物品</button>
+            </div>
+            <div id="bag-list" class="bag-list"></div>
+        </div>
     </div>
 
     <div id="exploration-screen" class="screen hidden">
