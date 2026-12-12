@@ -1,20 +1,14 @@
 let state = { ...initialState };
 let currentEventId = "start";
 let isGameOver = false;
-let currentLoadContext = 'menu'; // 记录读档是从菜单来的，还是游戏里来的
+let currentLoadContext = 'menu'; 
 
 // --- 设置系统 ---
-let settings = {
-    confirmBeforeAction: true
-};
+let settings = { confirmBeforeAction: true };
 
-// 启动时加载设置
 function loadSettings() {
     const saved = localStorage.getItem('oc_game_settings');
-    if (saved) {
-        settings = JSON.parse(saved);
-    }
-    // 更新UI开关状态
+    if (saved) settings = JSON.parse(saved);
     const toggle = document.getElementById('toggle-confirm');
     if (toggle) toggle.checked = settings.confirmBeforeAction;
 }
@@ -39,12 +33,9 @@ function closeModal(modalId) {
     document.getElementById(modalId).classList.add('hidden');
 }
 
-// ==========================================
-// 通用弹窗控制
-// ==========================================
+// --- 通用弹窗 ---
 function showConfirm(title, msg, onConfirm) {
     if (!settings.confirmBeforeAction) {
-        // 如果关了提示，直接执行
         onConfirm();
         return;
     }
@@ -52,7 +43,6 @@ function showConfirm(title, msg, onConfirm) {
     document.getElementById('confirm-msg').innerText = msg;
     
     const btnYes = document.getElementById('btn-confirm-yes');
-    // 移除旧的监听器，绑定新的
     const newBtnYes = btnYes.cloneNode(true);
     btnYes.parentNode.replaceChild(newBtnYes, btnYes);
     
@@ -65,9 +55,14 @@ function showConfirm(title, msg, onConfirm) {
 }
 
 // ==========================================
-// 剧情系统
+// 剧情系统 (【本次全新升级：打字机效果】)
 // ==========================================
 let prologueIndex = 0;
+let typingTimer = null;
+let isTyping = false;
+let fullPrologueText = "";
+const TYPE_SPEED = 60; // 毫秒/字，60ms是中等偏慢的沉浸速度，可根据喜好调整
+
 function startNewGame() {
     state = { ...initialState };
     currentEventId = "start";
@@ -76,24 +71,62 @@ function startNewGame() {
     showScreen('prologue-screen');
     renderPrologue();
 }
+
 function renderPrologue() {
-    if (prologueIndex < prologueData.length) document.getElementById('prologue-text').innerText = prologueData[prologueIndex];
+    if (prologueIndex < prologueData.length) {
+        fullPrologueText = prologueData[prologueIndex];
+        const textEl = document.getElementById('prologue-text');
+        textEl.innerText = ""; // 清空屏幕
+        let currentLength = 0;
+        isTyping = true;
+        
+        clearInterval(typingTimer); // 防止上一次的定时器没关干净
+        typingTimer = setInterval(() => {
+            if (currentLength < fullPrologueText.length) {
+                textEl.innerText += fullPrologueText.charAt(currentLength);
+                currentLength++;
+            } else {
+                clearInterval(typingTimer);
+                isTyping = false; // 打字完成
+            }
+        }, TYPE_SPEED);
+    }
 }
+
 function nextPrologue() {
+    // 如果正在打字，点击屏幕直接显示全屏字
+    if (isTyping) {
+        clearInterval(typingTimer);
+        document.getElementById('prologue-text').innerText = fullPrologueText;
+        isTyping = false;
+        return;
+    }
+
+    // 如果字已经打完了，再点才切屏
     prologueIndex++;
-    if (prologueIndex >= prologueData.length) { showScreen('game-screen'); render(); }
-    else renderPrologue();
+    if (prologueIndex >= prologueData.length) {
+        // 剧情播完，进入游戏
+        clearInterval(typingTimer);
+        showScreen('game-screen');
+        render();
+    } else {
+        renderPrologue();
+    }
 }
+
+// 跳过剧情也要清理定时器，防止进入游戏后后台还在疯狂打字
 function skipPrologue(e) {
     if (e) e.stopPropagation(); 
+    clearInterval(typingTimer);
+    isTyping = false;
     prologueIndex = prologueData.length;
-    showScreen('game-screen'); render();
+    showScreen('game-screen'); 
+    render();
 }
 
 // ==========================================
 // 存档与读档系统
 // ==========================================
-// 游戏内存档
 function saveGame(slot) {
     const saveData = { state: state, currentEventId: currentEventId, isGameOver: isGameOver, timestamp: Date.now() };
     const doSave = () => {
@@ -101,7 +134,6 @@ function saveGame(slot) {
         alert(`【存档成功】已保存到存档位 ${slot}`);
     };
 
-    // 检查是否已有存档
     if (localStorage.getItem(`oc_game_save_${slot}`)) {
         showConfirm("覆盖存档", `存档 ${slot} 已经有记录了，确定要覆盖吗？`, doSave);
     } else {
@@ -109,7 +141,6 @@ function saveGame(slot) {
     }
 }
 
-// 打开读档界面（isFromGame 区分是主菜单打开的还是侧边栏打开的）
 function openLoadModal(isFromGame = false) {
     currentLoadContext = isFromGame ? 'game' : 'menu';
     const slotsDiv = document.getElementById('load-slots');
@@ -135,7 +166,6 @@ function openLoadModal(isFromGame = false) {
         }
         container.appendChild(btn);
 
-        // 如果有存档，追加删除按钮
         if (saved) {
             const delBtn = document.createElement("button");
             delBtn.className = "btn-delete";
@@ -148,7 +178,6 @@ function openLoadModal(isFromGame = false) {
     document.getElementById('load-modal').classList.remove('hidden');
 }
 
-// 确认读档
 function confirmLoad(slot) {
     const doLoad = () => {
         const data = JSON.parse(localStorage.getItem(`oc_game_save_${slot}`));
@@ -157,7 +186,7 @@ function confirmLoad(slot) {
         isGameOver = data.isGameOver;
         
         closeModal('load-modal');
-        toggleSidebar(); // 如果在游戏里读的档，把侧边栏关掉
+        toggleSidebar(); 
         showScreen('game-screen');
         render();
     };
@@ -165,15 +194,14 @@ function confirmLoad(slot) {
     if (currentLoadContext === 'game') {
         showConfirm("读取存档", "读取后当前进度将会丢失，且无法恢复，确定要读取吗？", doLoad);
     } else {
-        doLoad(); // 主菜单点读档不需要警告
+        doLoad();
     }
 }
 
-// 确认删除
 function confirmDelete(slot) {
     showConfirm("删除存档", `确定要删除存档 ${slot} 吗？此操作无法撤销。`, () => {
         localStorage.removeItem(`oc_game_save_${slot}`);
-        openLoadModal(currentLoadContext === 'game'); // 刷新列表
+        openLoadModal(currentLoadContext === 'game'); 
     });
 }
 
