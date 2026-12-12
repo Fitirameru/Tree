@@ -14,7 +14,6 @@
         <div id="toast-sub">图鉴已解锁</div>
     </div>
 
-    <!-- ========== 主菜单界面 ========== -->
     <div id="menu-screen" class="screen">
         <h1 class="game-title">终山绮的孤岛</h1>
         <p class="subtitle">【占位文本：副标题】</p>
@@ -26,37 +25,31 @@
         </div>
     </div>
 
-    <!-- ========== 图鉴界面 ========== -->
+    <!-- 图鉴界面 -->
     <div id="codex-screen" class="screen hidden">
         <button onclick="showScreen('menu-screen')" class="btn-back-small">⬅ 返回主菜单</button>
         <h2>档案图鉴</h2>
-        
         <div class="tab-buttons" style="margin-top:20px;">
+            <!-- 注意这里不再用专门的class，而是靠 tab-buttons 下的 button 寻找 -->
             <button id="codex-tab-items" onclick="switchCodexTab('items')" class="active">物品</button>
             <button id="codex-tab-events" onclick="switchCodexTab('events')">事件</button>
             <button id="codex-tab-characters" onclick="switchCodexTab('characters')">人物</button>
         </div>
-
         <p id="codex-progress" style="font-size:14px; color:#666; margin-bottom:15px;">收集度：0 / 0</p>
-        
-        <div id="codex-list" class="codex-list">
-            <!-- 动态渲染 -->
-        </div>
+        <div id="codex-list" class="codex-list"></div>
     </div>
 
-    <!-- ========== 物品图鉴详情弹窗 ========== -->
+    <!-- 物品图鉴详情弹窗 -->
     <div id="codex-detail-modal" class="modal hidden">
         <div class="modal-content" style="text-align:left;">
             <h3 id="codex-detail-name" style="text-align:center; color:#007aff;">物品名称</h3>
             <p id="codex-detail-desc" style="line-height:1.6; margin: 15px 0; color:#333;">描述...</p>
-            <div id="codex-detail-effect" class="detail-effect-box">
-                属性影响...
-            </div>
+            <div id="codex-detail-effect" class="detail-effect-box">属性影响...</div>
             <button onclick="closeModal('codex-detail-modal')" class="btn-secondary" style="margin-top:20px;">关闭</button>
         </div>
     </div>
 
-    <!-- ========== 设置界面 ========== -->
+    <!-- 设置界面 -->
     <div id="settings-screen" class="screen hidden">
         <h2>游戏设置</h2>
         <p class="warning-text">⚠️ 顶部开关目前无实际效果，你只能按着玩！哈哈 :)</p>
@@ -75,7 +68,7 @@
         <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
     </div>
 
-    <!-- ========== 剧情与游戏主界面 ========== -->
+    <!-- 剧情与游戏主界面 -->
     <div id="prologue-screen" class="screen hidden" onclick="nextPrologue()">
         <div id="prologue-text"></div>
         <button id="btn-skip" onclick="skipPrologue(event)">跳过剧情 ⏭</button>
@@ -84,7 +77,6 @@
     <div id="game-screen" class="screen hidden">
         <div id="overlay" onclick="toggleSidebar()"></div>
         
-        <!-- 侧边栏 (代码与上一版相同，为节省篇幅折叠了注释) -->
         <div id="sidebar">
             <div id="sidebar-main" class="sidebar-page active">
                 <h3>状态属性</h3>
@@ -128,9 +120,11 @@
         <div id="art-box"></div>
         <div id="text"></div>
         <div id="options"></div>
+        
+        <!-- 【修复】补回返回主菜单按钮 -->
+        <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
     </div>
 
-    <!-- 存档弹窗等与上一版相同 -->
     <div id="load-modal" class="modal hidden">
         <div class="modal-content">
             <h3>选择存档位</h3>
