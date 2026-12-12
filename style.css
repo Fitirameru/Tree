@@ -197,3 +197,9 @@ button:active { filter: brightness(0.8); }
 .explore-details p { margin: 4px 0; }
 .explore-details .text-gray { color: #aaaaaa; }
 .explore-details .text-highlight { color: #4169E1; }
+
+/* 修复图鉴详情的行间距 */
+#codex-detail-modal .modal-content p,
+#codex-detail-modal .detail-effect-box {
+    line-height: 1.8; 
+}
