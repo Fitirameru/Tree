@@ -474,92 +474,112 @@ function render() {
     }
 
     currentEvent.options.forEach(opt => {
-        const btn = document.createElement("button"); 
-        let btnText = opt.label;
+    const btn = document.createElement("button"); 
+    
+    // 1. 处理动作名称（去掉括号）
+    let actionName = opt.label.replace(/【|】/g, ''); 
+    
+    // 2. 准备说明文字
+    let descParts = [];
+    
+    // 概率
+    if (opt.action === "searchBeach" && settings.showProb) {
+        let finalPosProb = 0.5 * posMultiplier;
+        if (finalPosProb > 1) finalPosProb = 1;
+        if (finalPosProb < 0) finalPosProb = 0;
+        descParts.push(`<span style="color:#fff;">概率：</span><span style="color:#4169E1;">${Math.round(finalPosProb * 100)}%</span>`);
+    }
+    
+    // 耗时
+    if (opt.timeCost && opt.timeCost > 0) {
+        descParts.push(`<span style="color:#fff;">耗时：</span><span style="color:#4169E1;">${opt.timeCost}小时</span>`);
+    }
+    
+    // 精力不足提示
+    let isEnergyEnough = true;
+    if (opt.energyCost && state.精力 < opt.energyCost) {
+        isEnergyEnough = false;
+        descParts.push(`<span style="color:#ff3b30;">精力不足</span>`);
+        btn.disabled = true;
+        btn.style.backgroundColor = '#222222'; // 禁用状态的底色
+        btn.style.border = '1px solid #555';
+    }
 
-        let isEnergyEnough = true;
-        if (opt.energyCost && state.精力 < opt.energyCost) {
-            isEnergyEnough = false;
-            btnText += ` (精力不足)`;
-            btn.disabled = true;
-            btn.style.backgroundColor = '#333333';
-            btn.style.color = '#777777';
-            btn.style.cursor = 'not-allowed';
+    // 3. 拼接按钮内部的 HTML
+    let btnHTML = `<div style="font-size:16px; font-weight:bold; margin-bottom: 4px;">${actionName}</div>`;
+    if (descParts.length > 0) {
+        let separator = `<span style="color:#666; margin:0 6px;">│</span>`;
+        btnHTML += `<div style="font-size:12px; font-weight:normal; line-height:1.5;">${descParts.join(separator)}</div>`;
+    }
+    btn.innerHTML = btnHTML;
+    
+    // 4. 绑定点击事件（逻辑完全保持不变）
+    btn.onclick = () => {
+        if (opt.energyCost && state.精力 < opt.energyCost) return;
+
+        if (opt.energyCost) {
+            state.精力 = Math.max(0, state.精力 - opt.energyCost);
         }
 
-        if (opt.action === "searchBeach" && settings.showProb) {
-            let finalPosProb = 0.5 * posMultiplier;
-            if (finalPosProb > 1) finalPosProb = 1;
-            if (finalPosProb < 0) finalPosProb = 0;
-            btnText += ` (拾取物品: ${Math.round(finalPosProb * 100)}%)`;
-        }
-
-        if (opt.timeCost && opt.timeCost > 0) {
-            btnText += `【耗时: ${opt.timeCost}小时】`;
-        }
-
-        btn.innerText = btnText;
-
-        btn.onclick = () => {
-            if (opt.energyCost && state.精力 < opt.energyCost) return;
-            if (opt.energyCost) { state.精力 = Math.max(0, state.精力 - opt.energyCost); }
-            if (opt.effect) changeState(opt.effect);
+        if (opt.effect) changeState(opt.effect);
+        
+        if (opt.action === "searchBeach") {
+            state.采集能力 += 1; 
+            addExplorationProgress("海滩", 20); 
             
-            if (opt.action === "searchBeach") {
-                state.采集能力 += 1; 
-                addExplorationProgress("海滩", 20); // 【新增】增加探索度
-                
-                let finalPosProb = 0.5 * posMultiplier;
-                let finalNegProb = 0.05 * negMultiplier;
-                if (finalPosProb > 1) finalPosProb = 1;
-                if (finalNegProb > 1) finalNegProb = 1;
-                if (finalPosProb < 0) finalPosProb = 0;
-                if (finalNegProb < 0) finalNegProb = 0;
+            let finalPosProb = 0.5 * posMultiplier;
+            let finalNegProb = 0.05 * negMultiplier;
+            if (finalPosProb > 1) finalPosProb = 1;
+            if (finalNegProb > 1) finalNegProb = 1;
+            if (finalPosProb < 0) finalPosProb = 0;
+            if (finalNegProb < 0) finalNegProb = 0;
 
-                let gotItems = Math.random() < finalPosProb;
-                let gotCoconut = false; let gotShell = false;
-                if (gotItems) {
-                    let itemRoll = Math.random();
-                    if (itemRoll < 0.4) gotCoconut = true;
-                    else if (itemRoll < 0.8) gotShell = true;
-                    else { gotCoconut = true; gotShell = true; }
+            let gotItems = Math.random() < finalPosProb;
+            let gotCoconut = false; let gotShell = false;
+            if (gotItems) {
+                let itemRoll = Math.random();
+                if (itemRoll < 0.4) gotCoconut = true;
+                else if (itemRoll < 0.8) gotShell = true;
+                else { gotCoconut = true; gotShell = true; }
+            }
+            
+            let gotCrab = Math.random() < finalNegProb;
+            
+            let textResult = "【搜寻结束。";
+            if (gotItems) {
+                textResult += "你发现了一些物资：";
+                if (gotCoconut) {
+                    if (getBagTotalWeight() + itemDatabase["椰子"].weight <= state.背包上限) { state.背包.push("椰子"); unlockItem("椰子"); textResult += "椰子 "; } 
+                    else { textResult += "(椰子因为背包超重掉在地上) "; }
                 }
-                
-                let gotCrab = Math.random() < finalNegProb;
-                
-                let textResult = "【搜寻结束。";
-                if (gotItems) {
-                    textResult += "你发现了一些物资：";
-                    if (gotCoconut) {
-                        if (getBagTotalWeight() + itemDatabase["椰子"].weight <= state.背包上限) { state.背包.push("椰子"); unlockItem("椰子"); textResult += "椰子 "; } 
-                        else { textResult += "(椰子因为背包超重掉在地上) "; }
-                    }
-                    if (gotShell) {
-                        if (getBagTotalWeight() + itemDatabase["贝壳"].weight <= state.背包上限) { state.背包.push("贝壳"); unlockItem("贝壳"); textResult += "贝壳 "; } 
-                        else { textResult += "(贝壳因为背包超重掉在地上) "; }
-                    }
-                } else { textResult += "你一无所获 "; }
-                
-                if (gotCrab) { changeState({ 生命: -5 }); textResult += "。哎呀！你在翻找时被一只螃蟹夹到了手，生命值-5！ "; }
-                textResult += "】";
-                
-                let nextEvt = events.find(e => e.id === opt.next); if(nextEvt) nextEvt.text = textResult;
-            }
+                if (gotShell) {
+                    if (getBagTotalWeight() + itemDatabase["贝壳"].weight <= state.背包上限) { state.背包.push("贝壳"); unlockItem("贝壳"); textResult += "贝壳 "; } 
+                    else { textResult += "(贝壳因为背包超重掉在地上) "; }
+                }
+            } else { textResult += "你一无所获 "; }
+            
+            if (gotCrab) { changeState({ 生命: -5 }); textResult += "。哎呀！你在翻找时被一只螃蟹夹到了手，生命值-5！ "; }
+            textResult += "】";
+            
+            let nextEvt = events.find(e => e.id === opt.next); if(nextEvt) nextEvt.text = textResult;
+        }
 
-            if (opt.action === "rest") {
-                if (!state.触发过帆布袋事件) { state.触发过帆布袋事件 = true; state.装备的容器 = "帆布袋"; state.背包上限 += itemDatabase["帆布袋"].capacity; unlockItem("帆布袋"); currentEventId = "rest_bag"; 
-                if (opt.timeCost) addTime(opt.timeCost); render(); return; } 
-                else { currentEventId = "rest_normal"; 
-                if (opt.timeCost) addTime(opt.timeCost); render(); return; }
-            }
+        if (opt.action === "rest") {
+            if (!state.触发过帆布袋事件) { state.触发过帆布袋事件 = true; state.装备的容器 = "帆布袋"; state.背包上限 += itemDatabase["帆布袋"].capacity; unlockItem("帆布袋"); currentEventId = "rest_bag"; 
+            if (opt.timeCost) addTime(opt.timeCost); render(); return; } 
+            else { currentEventId = "rest_normal"; 
+            if (opt.timeCost) addTime(opt.timeCost); render(); return; }
+        }
 
-            if (opt.timeCost) addTime(opt.timeCost);
-            if (isGameOver) { render(); return; }
-            if (opt.next) currentEventId = opt.next; render(); 
-        };
-            optionsDiv.appendChild(btn);
-    });
+        if (opt.timeCost) addTime(opt.timeCost);
 
+        if (isGameOver) { render(); return; }
+
+        if (opt.next) currentEventId = opt.next; render(); 
+    };
+    optionsDiv.appendChild(btn);
+});
+    
     // 【新增】理智危险时的乱码特效
     if (state.理智 <= 20) {
         // 对整个游戏界面和侧边栏生效
