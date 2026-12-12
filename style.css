@@ -7,14 +7,50 @@ body {
     display: flex;
     justify-content: center;
 }
-#game {
+
+/* 统一的界面容器样式 */
+.screen {
     max-width: 600px;
     width: 100%;
     background: white;
-    padding: 20px;
+    padding: 30px;
     border-radius: 12px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    box-sizing: border-box; /* 防止padding撑破宽度 */
 }
+
+/* 隐藏类，用于控制界面切换 */
+.hidden {
+    display: none !important;
+}
+
+/* === 主菜单专属样式 === */
+.game-title {
+    text-align: center;
+    color: #1d1d1f;
+    margin-top: 40px;
+    font-size: 28px;
+}
+.subtitle {
+    text-align: center;
+    color: #86868b;
+    margin-bottom: 40px;
+    font-size: 14px;
+}
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+.btn-secondary {
+    background-color: #e5e5ea;
+    color: #1d1d1f;
+}
+.btn-secondary:active {
+    background-color: #d1d1d6;
+}
+
+/* === 游戏界面专属 === */
 #stats {
     display: flex;
     gap: 15px;
@@ -30,12 +66,35 @@ body {
     margin: 20px 0;
     min-height: 80px;
 }
+#art-box {
+    text-align: center;
+    margin-bottom: 20px;
+}
+#art-box img {
+    max-width: 100%;
+    max-height: 300px;
+    border-radius: 8px;
+    object-fit: contain;
+}
+
+/* === 成就界面专属 === */
+#achievement-screen h2 {
+    text-align: center;
+}
+.achievement-hint {
+    text-align: center;
+    color: #888;
+    margin: 30px 0;
+}
+
+/* === 按钮通用样式 === */
 button {
     display: block;
     width: 100%;
-    padding: 12px;
+    padding: 14px;
     margin: 10px 0;
     font-size: 16px;
+    font-weight: 500;
     background-color: #007aff;
     color: white;
     border: none;
@@ -45,12 +104,12 @@ button {
 button:active {
     background-color: #005bb5;
 }
-/* 立绘占位框，未来放图 */
-#art-box {
-    text-align: center;
+.btn-back {
+    margin-top: 30px;
+    background-color: transparent;
+    color: #007aff;
+    border: 1px solid #007aff;
 }
-#art-box img {
-    max-width: 100%;
-    height: auto;
-    border-radius: 8px;
+.btn-back:active {
+    background-color: #f0f7ff;
 }
