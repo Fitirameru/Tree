@@ -222,15 +222,15 @@ function unlockItem(itemKey) { if (!globalCodex.items.includes(itemKey)) { globa
 let prologueIndex = 0, typingTimer = null, isTyping = false, fullPrologueText = "";
 const TYPE_SPEED = 60; 
 function startNewGame() { state = JSON.parse(JSON.stringify(initialState)); currentEventId = "start"; isGameOver = false; prologueIndex = 0; showScreen('prologue-screen'); renderPrologue(); }
+
 function renderPrologue() {
     if (prologueIndex < prologueData.length) {
         fullPrologueText = prologueData[prologueIndex];
-        const textEl = document.getElementById('prologue-text');
+        const textEl = document.getElementById('prologue-text-content'); // 改这里
         textEl.innerText = ""; 
         let currentLength = 0; 
         isTyping = true;
         
-        // 打字开始时，隐藏提示符
         document.getElementById('prologue-hint').classList.add('hidden');
         
         clearInterval(typingTimer); 
@@ -241,36 +241,37 @@ function renderPrologue() {
             } else { 
                 clearInterval(typingTimer); 
                 isTyping = false; 
-                // 打字完成，显示闪烁提示符
                 document.getElementById('prologue-hint').classList.remove('hidden');
             }
         }, TYPE_SPEED);
     }
 }
+
 function nextPrologue() {
     if (isTyping) { 
         clearInterval(typingTimer); 
-        document.getElementById('prologue-text').innerText = fullPrologueText; 
+        document.getElementById('prologue-text-content').innerText = fullPrologueText; // 改这里
         isTyping = false; 
-        document.getElementById('prologue-hint').classList.remove('hidden'); // 点击跳过打字时也显示
+        document.getElementById('prologue-hint').classList.remove('hidden');
         return; 
     }
     prologueIndex++;
     if (prologueIndex >= prologueData.length) { 
         clearInterval(typingTimer); 
-        document.getElementById('prologue-hint').classList.add('hidden'); // 进入游戏前隐藏
+        document.getElementById('prologue-hint').classList.add('hidden');
         showScreen('game-screen'); 
         render(); 
     } else {
         renderPrologue();
     }
 }
+
 function skipPrologue(e) { 
     if (e) e.stopPropagation(); 
     clearInterval(typingTimer); 
     isTyping = false; 
     prologueIndex = prologueData.length; 
-    document.getElementById('prologue-hint').classList.add('hidden'); // 跳过时隐藏
+    document.getElementById('prologue-hint').classList.add('hidden');
     showScreen('game-screen'); 
     render(); 
 }
