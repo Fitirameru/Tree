@@ -15,11 +15,54 @@
         <div class="menu-buttons">
             <button onclick="startNewGame()">开始新游戏</button>
             <button onclick="openLoadModal()" class="btn-secondary">读取存档</button>
+            <button onclick="showScreen('settings-screen')" class="btn-secondary">设置</button>
             <button onclick="showScreen('achievement-screen')" class="btn-secondary">查看成就</button>
         </div>
     </div>
 
-    <!-- ========== 剧情界面 (黑底白字) ========== -->
+    <!-- ========== 设置界面 ========== -->
+    <div id="settings-screen" class="screen hidden">
+        <h2>游戏设置</h2>
+        <p class="warning-text">⚠️ 我的朋友，顶部这些开关目前只是占位符，点了没实际效果，你只能按着玩！哈哈 :)</p>
+        
+        <div class="settings-group">
+            <div class="setting-item disabled-item">
+                <span>开启血腥暴力画面</span>
+                <label class="switch"><input type="checkbox" disabled><span class="slider"></span></label>
+            </div>
+            <div class="setting-item disabled-item">
+                <span>展示角色立绘</span>
+                <label class="switch"><input type="checkbox" checked disabled><span class="slider"></span></label>
+            </div>
+            <div class="setting-item disabled-item">
+                <span>游戏音量</span>
+                <input type="range" min="0" max="100" value="50" disabled style="width: 100px;">
+            </div>
+            <div class="setting-item disabled-item">
+                <span>游戏难度</span>
+                <select disabled style="padding:5px; border-radius:5px;">
+                    <option>简单</option>
+                    <option selected>中等</option>
+                    <option>困难</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="settings-group" style="border-top: 2px dashed #eee; padding-top: 20px; margin-top: 20px;">
+            <p style="font-size:14px; color:#666; margin-bottom:10px;">👇 下面这个是<b>真正生效</b>的：</p>
+            <div class="setting-item">
+                <span>操作时弹出确认提示</span>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-confirm" onchange="toggleConfirmSetting(this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
+    </div>
+
+    <!-- ========== 剧情界面 ========== -->
     <div id="prologue-screen" class="screen hidden" onclick="nextPrologue()">
         <div id="prologue-text"></div>
         <button id="btn-skip" onclick="skipPrologue(event)">跳过剧情 ⏭</button>
@@ -27,7 +70,6 @@
 
     <!-- ========== 游戏主界面 ========== -->
     <div id="game-screen" class="screen hidden">
-        
         <div id="overlay" onclick="toggleSidebar()"></div>
 
         <!-- 侧边栏 -->
@@ -36,11 +78,14 @@
             <div id="sidebar-stats"></div>
             
             <div class="save-actions">
-                <p style="font-size:12px; color:#888; text-align:center;">存档到：</p>
+                <p style="font-size:12px; color:#888; text-align:center;">操作存档：</p>
                 <div class="save-slots">
-                    <button onclick="saveGame(1)">存档1</button>
-                    <button onclick="saveGame(2)">存档2</button>
-                    <button onclick="saveGame(3)">存档3</button>
+                    <button onclick="saveGame(1)">存1</button>
+                    <button onclick="saveGame(2)">存2</button>
+                    <button onclick="saveGame(3)">存3</button>
+                </div>
+                <div class="save-slots" style="margin-top:10px;">
+                    <button onclick="openLoadModal(true)" class="btn-secondary" style="background:#e5e5ea; color:#333; width:100%;">读取存档</button>
                 </div>
             </div>
             <p class="hint-text">点击空白处关闭</p>
@@ -65,14 +110,24 @@
         <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
     </div>
 
-    <!-- ========== 读档弹窗 ========== -->
+    <!-- ========== 弹窗 1：存档/读档选择界面 ========== -->
     <div id="load-modal" class="modal hidden">
         <div class="modal-content">
-            <h3>选择读取的存档</h3>
-            <div id="load-slots" class="load-slots">
-                <!-- JS动态生成三个槽位 -->
+            <h3>选择存档位</h3>
+            <div id="load-slots" class="load-slots"></div>
+            <button onclick="closeModal('load-modal')" class="btn-secondary" style="margin-top:20px;">取消</button>
+        </div>
+    </div>
+
+    <!-- ========== 弹窗 2：通用确认弹窗 (用于防误触) ========== -->
+    <div id="confirm-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3 id="confirm-title">提示</h3>
+            <p id="confirm-msg" style="color:#666; margin: 20px 0;">确认信息</p>
+            <div class="modal-actions">
+                <button onclick="closeModal('confirm-modal')" class="btn-secondary">取消</button>
+                <button id="btn-confirm-yes" class="btn-danger">确定</button>
             </div>
-            <button onclick="closeLoadModal()" class="btn-secondary" style="margin-top:20px;">取消</button>
         </div>
     </div>
 
