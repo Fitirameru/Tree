@@ -1,36 +1,57 @@
 const itemDatabase = {
     "幸运项链": {
-        name: "幸运项链", codexDesc: "【占位】", bagDesc: "【占位】", equipType: "饰品", buffs: { 正面概率: 0.1, 负面概率: -0.1 }, weight: 0.05
+        name: "幸运项链",
+        codexDesc: "【占位文本：图鉴描述。一条闪闪发光的项链，似乎能带来好运。】",
+        bagDesc: "【占位文本：背包描述。装备后提升正面事件概率。】",
+        equipType: "饰品", 
+        buffs: { 正面概率: 0.1, 负面概率: -0.1 },
+        weight: 0.05
     },
-    "椰子": { 
-        name: "椰子", codexDesc: "【占位】", bagDesc: "【占位】", effect: { 饥饿值: 20, 口渴值: 20 }, effectDesc: "【恢复少量饥饿与口渴】", weight: 1.20, timeCost: 1 
-    },
-    "贝壳": { 
-        name: "贝壳", codexDesc: "【占位】", bagDesc: "【占位】", effect: {}, weight: 0.10
-    },
-    "帆布袋": {
-        name: "帆布袋", codexDesc: "【占位】", bagDesc: "【占位】", isContainer: true, capacity: 10, weight: 0.50
-    }
     "连衣裙": {
         name: "连衣裙",
-        codexDesc: "【占位】", bagDesc: "【占位】",
+        codexDesc: "【占位文本：图鉴描述。一条白色的连衣裙。】", 
+        bagDesc: "【占位文本：背包描述。可以保暖。】",
         equipType: "身体",
-        warmth: 6, // 保暖度
+        warmth: 6,
         weight: 0.40
     },
     "小皮鞋": {
         name: "小皮鞋",
-        codexDesc: "【占位】", bagDesc: "【占位】",
+        codexDesc: "【占位文本：图鉴描述。黑色的小皮鞋。】", 
+        bagDesc: "【占位文本：背包描述。可以保暖。】",
         equipType: "鞋子",
-        warmth: 3, // 保暖度
+        warmth: 3,
         weight: 0.80
+    },
+    "椰子": { 
+        name: "椰子", 
+        codexDesc: "【占位文本：图鉴描述。】", 
+        bagDesc: "【占位文本：能解渴。】", 
+        effect: { 饥饿值: 20, 口渴值: 20 },
+        effectDesc: "【恢复少量饥饿与口渴】", 
+        weight: 1.20,
+        timeCost: 1 
+    },
+    "贝壳": { 
+        name: "贝壳", 
+        codexDesc: "【占位文本：图鉴描述。】", 
+        bagDesc: "【占位文本：不能吃。】", 
+        effect: {},
+        weight: 0.10
+    },
+    "帆布袋": {
+        name: "帆布袋",
+        codexDesc: "【占位文本：图鉴描述。】",
+        bagDesc: "【占位文本：装备后增加背包容量。】",
+        isContainer: true, 
+        capacity: 10, 
+        weight: 0.50
     }
 };
 
 const eventDatabase = { "evt_beach": { name: "海滩搜寻", desc: "【占位】" } };
 const characterDatabase = { "char_qi": { name: "终山绮", desc: "【占位】" } };
 
-// 【新增】地区数据库
 const locationsDatabase = {
     "海滩": {
         name: "海滩",
@@ -56,18 +77,28 @@ const locationsDatabase = {
 };
 
 const initialState = {
-    天数: 1, 时间: 8, 精力: 100, 生命: 100, 饥饿值: 100, 口渴值: 100,
-    理智: 100, 体感: 50,
-    气温: 16, // 【新增】初始气温
-    天气: "晴", // 【新增】初始天气
-    攻击力: 0, 防御力: 0, 暴击率: 0, 采集能力: 0,
-    背包: ["幸运项链"], // 初始背包里只有项链了
-    背包上限: 20, 装备的容器: null, 触发过帆布袋事件: false,
-    // 【修改】初始穿戴
-    装备栏: { 头部: null, 身体: "连衣裙", 左手: null, 右手: null, 鞋子: "小皮鞋", 饰品: null },
-    // ...
+    天数: 1, 
+    时间: 8, 
+    精力: 100, 
+    生命: 100, 
+    饥饿值: 100, 
+    口渴值: 100,
+    理智: 100, 
+    体感: 50,
+    气温: 16, 
+    天气: "晴",
+    攻击力: 0, 
+    防御力: 0, 
+    暴击率: 0, 
+    采集能力: 0,
+    背包: ["幸运项链"], 
+    背包上限: 20, 
+    装备的容器: null,     
+    触发过帆布袋事件: false,
     
-    // 【新增】地区状态
+    // 初始穿戴
+    装备栏: { 头部: null, 身体: "连衣裙", 左手: null, 右手: null, 鞋子: "小皮鞋", 饰品: null },
+    
     当前地区: "海滩",
     地区探索度: { "海滩": 0, "森林": 0, "火山": 0 },
     已解锁地区: ["海滩"] 
