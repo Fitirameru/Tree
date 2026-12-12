@@ -424,37 +424,40 @@ function addTime(hours) {
         state.时间++; if (state.时间 >= 24) { state.时间 = 0; state.天数++; }
         updateTemperature(); updateWeather(); updateBodyTemp();
         
+        // 【新增】新手保护期判定（前2天，所有自然下降减半）
+        let decayMultiplier = (state.天数 <= 2) ? 0.5 : 1.0;
+        
         // 1. 基础饥渴消耗
-        state.饥饿值 = Math.max(0, state.饥饿值 - hungerPerHour);
+        state.饥饿值 = Math.max(0, state.饥饿值 - (hungerPerHour * decayMultiplier));
         
-        // 【新增】体感对饥渴的额外影响
+        // 体感对饥渴的额外影响
         let extraThirst = 0;
-        if (state.体感 >= 91) extraThirst = 2.5; // 中暑额外扣口渴
-        else if (state.体感 >= 66) extraThirst = 1; // 炎热额外扣口渴
+        if (state.体感 >= 91) extraThirst = 2.5;
+        else if (state.体感 >= 66) extraThirst = 1;
         
-        state.口渴值 = Math.max(0, state.口渴值 - (thirstPerHour + extraThirst));
+        state.口渴值 = Math.max(0, state.口渴值 - ((thirstPerHour + extraThirst) * decayMultiplier));
         
         // 2. 饥渴归零掉血
-        if (state.饥饿值 <= 0) { state.生命 = Math.max(0, state.生命 - 2); }
-        if (state.口渴值 <= 0) { state.生命 = Math.max(0, state.生命 - 3); }
+        if (state.饥饿值 <= 0) { state.生命 = Math.max(0, state.生命 - (2 * decayMultiplier)); }
+        if (state.口渴值 <= 0) { state.生命 = Math.max(0, state.生命 - (3 * decayMultiplier)); }
         
-        // 3. 理智下降机制（基于饥渴和极端温度）
+        // 3. 理智下降机制
         let sanityLoss = 0;
-        if (state.饥饿值 <= 20) sanityLoss += 0.5; 
-        if (state.口渴值 <= 20) sanityLoss += 0.5;
+        if (state.饥饿值 <= 20) sanityLoss += (0.5 * decayMultiplier); 
+        if (state.口渴值 <= 20) sanityLoss += (0.5 * decayMultiplier);
         
-        // 【新增】失温与中暑的直接生命/理智惩罚
+        // 失温与中暑的直接惩罚
         if (state.体感 <= 10) {
-            state.生命 = Math.max(0, state.生命 - 1);
-            sanityLoss += 1; // 额外理智流失
+            state.生命 = Math.max(0, state.生命 - (1 * decayMultiplier));
+            sanityLoss += (1 * decayMultiplier); 
         } else if (state.体感 >= 91) {
-            state.生命 = Math.max(0, state.生命 - 1.5);
-            sanityLoss += 1.5;
+            state.生命 = Math.max(0, state.生命 - (1.5 * decayMultiplier));
+            sanityLoss += (1.5 * decayMultiplier);
         }
         
         if (sanityLoss > 0) { state.理智 = Math.max(0, state.理智 - sanityLoss); }
 
-        // 4. 舒适恢复
+        // 4. 舒适恢复（恢复速度保持不变）
         if (state.饥饿值 >= 80 && state.口渴值 >= 80 && state.体感 >= 36 && state.体感 <= 65) {
             state.生命 = Math.min(100, state.生命 + 0.1); state.理智 = Math.min(100, state.理智 + 0.1);
         }
