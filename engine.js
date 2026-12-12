@@ -321,18 +321,31 @@ function addTime(hours) {
             state.天数++;
         }
         
+        // 1. 基础饥渴消耗
         state.饥饿值 = Math.max(0, state.饥饿值 - hungerPerHour);
         state.口渴值 = Math.max(0, state.口渴值 - thirstPerHour);
         
-        if (state.饥饿值 <= 0) {
-            state.生命 = Math.max(0, state.生命 - 2);
-        }
-        if (state.口渴值 <= 0) {
-            state.生命 = Math.max(0, state.生命 - 3);
-        }
+        // 2. 饥渴掉血机制
+        if (state.饥饿值 <= 0) { state.生命 = Math.max(0, state.生命 - 2); }
+        if (state.口渴值 <= 0) { state.生命 = Math.max(0, state.生命 - 3); }
         
+        // 3. 【新增】理智下降机制
+        let sanityLoss = 0;
+        // 饥饿或口渴低于20，掉理智
+        if (state.饥饿值 <= 20) sanityLoss += 0.5;
+        if (state.口渴值 <= 20) sanityLoss += 0.5;
+        // 体感处于失温(<=10)或中暑(>=91)，掉理智
+        if (state.体感 <= 10 || state.体感 >= 91) sanityLoss += 1;
+        
+        if (sanityLoss > 0) {
+            state.理智 = Math.max(0, state.理智 - sanityLoss);
+        }
+
+        // 4. 死亡/结局判定
         if (state.生命 <= 0) { isGameOver = true; currentEventId = "game_over_death"; break; }
         if (state.天数 > 50) { isGameOver = true; currentEventId = "ending_50"; break; }
+        
+        // 【提示】未来你想加理智归零的结局，就在这里加 if(state.理智 <= 0) { isGameOver = true; currentEventId = "game_over_madness"; }
     }
 }
 
