@@ -5,6 +5,12 @@ const itemDatabase = {
         bagDesc: "【占位文本：背包描述。能解渴。】", 
         effect: { 饥饿值: 20, 口渴值: 20 } 
     },
+    "贝壳": { 
+        name: "贝壳", 
+        codexDesc: "【占位文本：图鉴描述。海滩上随处可见的漂亮贝壳，暂时不知道有什么用。】", 
+        bagDesc: "【占位文本：背包描述。不能吃。】", 
+        effect: {} // 目前没有效果
+    },
     "帆布袋": {
         name: "帆布袋",
         codexDesc: "【占位文本：图鉴描述。一个不知是谁留下的帆布袋，虽然旧但很结实。】",
@@ -44,8 +50,7 @@ const events = [
         image: null, 
         text: "【占位文本：流落荒岛的第一天】",
         options: [
-            // 【修改】加入了 probDesc 字段
-            { label: "【去海滩寻找物资】", effect: { 精力: -15, 饥饿值: -10, 口渴值: -15 }, action: "searchBeach", next: "beach_result", probDesc: " (捡到椰子: 50%)" },
+            { label: "【去海滩寻找物资】", effect: { 精力: -15, 饥饿值: -10, 口渴值: -15 }, action: "searchBeach", next: "beach_result", probDesc: " (捡到物品: 50%)" },
             { label: "【在树林里休息】", effect: { 精力: 20, 饥饿值: -5, 口渴值: -5 }, action: "rest", next: "rest_normal" }
         ]
     },
