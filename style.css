@@ -178,3 +178,6 @@ button { display: block; width: 100%; padding: 14px; margin: 10px 0; font-size: 
 button:active { filter: brightness(0.8); }
 .btn-danger { background-color: #ff0000; color: #fff; }
 .btn-back { margin-top: 30px; background-color: #000000; color: #ffffff; border: 1px solid #ffffff; }
+
+/* 原来的样式全都不动，只是在最底下补充一下背包内 tab 的间距 */
+#bag-tabs { margin-top: 10px; margin-bottom: 15px; }
