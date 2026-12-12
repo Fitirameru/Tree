@@ -531,18 +531,28 @@ function render() {
         if (opt.action === "searchBeach" && settings.showProb) { let f = 0.5 * posMultiplier; if(f>1)f=1; if(f<0)f=0; descParts.push(`<span style="color:#fff;">概率：</span><span style="color:#4169E1;">${Math.round(f * 100)}%</span>`); }
         if (opt.timeCost && opt.timeCost > 0) descParts.push(`<span style="color:#fff;">耗时：</span><span style="color:#4169E1;">${opt.timeCost}小时</span>`);
         
-        if (opt.energyCost && state.精力 < opt.energyCost) {
+        // 【新增】计算实际精力消耗（前2天减半）
+        let actualEnergyCost = (state.天数 <= 2 && opt.energyCost) ? (opt.energyCost * 0.5) : (opt.energyCost || 0);
+
+        if (actualEnergyCost > 0 && state.精力 < actualEnergyCost) {
+            isEnergyEnough = false;
             descParts.push(`<span style="color:#ff3b30;">精力不足</span>`);
-            btn.disabled = true; btn.style.backgroundColor = '#222'; btn.style.border = '1px dashed #555';
-        } else { btn.style.backgroundColor = '#000'; btn.style.border = '1px solid #fff'; }
+            btn.disabled = true;
+            btn.style.backgroundColor = '#222222'; 
+            btn.style.border = '1px dashed #555555';
+        } else {
+            btn.style.backgroundColor = '#000000'; 
+            btn.style.border = '1px solid #ffffff';
+        }
 
         let btnHTML = `<div style="font-size:16px; font-weight:bold; margin-bottom: 6px; color: #fff;">${actionName}</div>`;
         if (descParts.length > 0) btnHTML += `<div style="font-size:12px; font-weight:normal; line-height:1.5;">${descParts.join(`<span style="color:#aaa; margin:0 8px;">│</span>`)}</div>`;
         btn.innerHTML = btnHTML;
         
+        
         btn.onclick = () => {
-            if (opt.energyCost && state.精力 < opt.energyCost) return;
-            if (opt.energyCost) state.精力 = Math.max(0, state.精力 - opt.energyCost);
+            if (actualEnergyCost > 0 && state.精力 < actualEnergyCost) return;
+            if (actualEnergyCost > 0) state.精力 = Math.max(0, state.精力 - actualEnergyCost);
             if (opt.effect) changeState(opt.effect);
             
             if (opt.action === "searchBeach") {
