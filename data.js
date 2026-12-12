@@ -11,6 +11,20 @@ const itemDatabase = {
     "帆布袋": {
         name: "帆布袋", codexDesc: "【占位】", bagDesc: "【占位】", isContainer: true, capacity: 10, weight: 0.50
     }
+    "连衣裙": {
+        name: "连衣裙",
+        codexDesc: "【占位】", bagDesc: "【占位】",
+        equipType: "身体",
+        warmth: 6, // 保暖度
+        weight: 0.40
+    },
+    "小皮鞋": {
+        name: "小皮鞋",
+        codexDesc: "【占位】", bagDesc: "【占位】",
+        equipType: "鞋子",
+        warmth: 3, // 保暖度
+        weight: 0.80
+    }
 };
 
 const eventDatabase = { "evt_beach": { name: "海滩搜寻", desc: "【占位】" } };
@@ -47,8 +61,11 @@ const initialState = {
     气温: 16, // 【新增】初始气温
     天气: "晴", // 【新增】初始天气
     攻击力: 0, 防御力: 0, 暴击率: 0, 采集能力: 0,
-    背包: ["幸运项链"], 背包上限: 20, 装备的容器: null, 触发过帆布袋事件: false,
-    装备栏: { 头部: null, 身体: null, 左手: null, 右手: null, 鞋子: null, 饰品: null },
+    背包: ["幸运项链"], // 初始背包里只有项链了
+    背包上限: 20, 装备的容器: null, 触发过帆布袋事件: false,
+    // 【修改】初始穿戴
+    装备栏: { 头部: null, 身体: "连衣裙", 左手: null, 右手: null, 鞋子: "小皮鞋", 饰品: null },
+    // ...
     
     // 【新增】地区状态
     当前地区: "海滩",
