@@ -149,7 +149,7 @@ input:checked + .slider:before { transform: translateX(22px); }
 .btn-delete { width: 60px; background-color: #ff0000; color: #fff; margin: 0; padding: 15px 0; font-size: 14px; border: none; }
 
 /* 全局按钮通用 */
-button { display: block; width: 100%; padding: 14px; margin: 10px 0; font-size: 16px; font-weight: 500; background-color: #4169E1; color: #ffffff; border: none; cursor: pointer; font-family: inherit; border-radius: 0; /* 方形 */ }
+button { display: block; width: 100%; padding: 14px; margin: 10px 0; font-size: 16px; font-weight: 500; background-color: #4169E1; color: #ffffff; border: none; cursor: pointer; font-family: inherit; border-radius: 0; line-height: 1.5; /* 增加行间距 */ }
 button:active { filter: brightness(0.8); }
 .btn-danger { background-color: #ff0000; color: #fff; }
 .btn-back { margin-top: 30px; background-color: #000000; color: #ffffff; border: 1px solid #ffffff; }
