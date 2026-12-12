@@ -12,6 +12,7 @@
 
     <div id="menu-screen" class="screen">
         <h1 class="game-title">终山绮的孤岛</h1>
+        <p class="subtitle">【占位文本：副标题】</p>
         <div class="menu-buttons">
             <button onclick="startNewGame()">开始新游戏</button>
             <button onclick="openLoadModal()" class="btn-secondary">读取存档</button>
@@ -22,16 +23,31 @@
 
     <div id="settings-screen" class="screen hidden">
         <h2>游戏设置</h2>
-        <div class="settings-group" style="margin-top:20px;">
-            <div class="setting-item">
+        <p class="warning-text">⚠️ 最上方的开关目前无实际效果，你只能按着玩！哈哈 :)</p>
+        
+        <!-- 【修复】完整恢复你的占位设置项 -->
+        <div class="settings-group">
+            <div class="setting-item disabled-item"><span>开启血腥暴力画面</span><label class="switch"><input type="checkbox" disabled><span class="slider"></span></label></div>
+            <div class="setting-item disabled-item"><span>展示角色立绘</span><label class="switch"><input type="checkbox" checked disabled><span class="slider"></span></label></div>
+            <div class="setting-item disabled-item"><span>游戏音量</span><input type="range" min="0" max="100" value="50" disabled style="width: 100px;"></div>
+            <div class="setting-item disabled-item" style="border-bottom: none;"><span>游戏难度</span><select disabled style="padding:5px; border-radius:5px;"><option>简单</option><option selected>中等</option><option>困难</option></select></div>
+        </div>
+
+        <!-- 【修复】恢复真实开关底下的灰色小字说明 -->
+        <div class="settings-group" style="border-top: 2px dashed #eee; padding-top: 15px; margin-top: 20px;">
+            <div class="setting-item" style="border-bottom: none; padding-bottom: 5px;">
                 <span>操作时弹出确认提示</span>
                 <label class="switch"><input type="checkbox" id="toggle-confirm" onchange="toggleConfirmSetting(this.checked)"><span class="slider"></span></label>
             </div>
-            <div class="setting-item">
-                <span>显示具体概率</span>
+            <p class="setting-desc">默认开启。在覆盖存档、删除存档、扔掉物品等操作前弹出确认框。</p>
+            
+            <div class="setting-item" style="border-bottom: none; padding-bottom: 5px; margin-top: 15px;">
+                <span>显示概率性事件的具体概率</span>
                 <label class="switch"><input type="checkbox" id="toggle-show-prob" onchange="toggleShowProbSetting(this.checked)"><span class="slider"></span></label>
             </div>
+            <p class="setting-desc">默认开启。在选项中直接显示该事件触发的具体概率。</p>
         </div>
+
         <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
     </div>
 
