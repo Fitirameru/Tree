@@ -8,6 +8,12 @@
 </head>
 <body>
 
+    <!-- 右上角全局提示 Toast -->
+    <div id="toast" class="toast">
+        <div id="toast-title">提示</div>
+        <div id="toast-sub">图鉴已解锁</div>
+    </div>
+
     <!-- ========== 主菜单界面 ========== -->
     <div id="menu-screen" class="screen">
         <h1 class="game-title">终山绮的孤岛</h1>
@@ -15,8 +21,38 @@
         <div class="menu-buttons">
             <button onclick="startNewGame()">开始新游戏</button>
             <button onclick="openLoadModal()" class="btn-secondary">读取存档</button>
+            <button onclick="openCodex()" class="btn-secondary">查看图鉴</button>
             <button onclick="showScreen('settings-screen')" class="btn-secondary">设置</button>
-            <button onclick="showScreen('achievement-screen')" class="btn-secondary">查看成就</button>
+        </div>
+    </div>
+
+    <!-- ========== 图鉴界面 ========== -->
+    <div id="codex-screen" class="screen hidden">
+        <button onclick="showScreen('menu-screen')" class="btn-back-small">⬅ 返回主菜单</button>
+        <h2>档案图鉴</h2>
+        
+        <div class="tab-buttons" style="margin-top:20px;">
+            <button id="codex-tab-items" onclick="switchCodexTab('items')" class="active">物品</button>
+            <button id="codex-tab-events" onclick="switchCodexTab('events')">事件</button>
+            <button id="codex-tab-characters" onclick="switchCodexTab('characters')">人物</button>
+        </div>
+
+        <p id="codex-progress" style="font-size:14px; color:#666; margin-bottom:15px;">收集度：0 / 0</p>
+        
+        <div id="codex-list" class="codex-list">
+            <!-- 动态渲染 -->
+        </div>
+    </div>
+
+    <!-- ========== 物品图鉴详情弹窗 ========== -->
+    <div id="codex-detail-modal" class="modal hidden">
+        <div class="modal-content" style="text-align:left;">
+            <h3 id="codex-detail-name" style="text-align:center; color:#007aff;">物品名称</h3>
+            <p id="codex-detail-desc" style="line-height:1.6; margin: 15px 0; color:#333;">描述...</p>
+            <div id="codex-detail-effect" class="detail-effect-box">
+                属性影响...
+            </div>
+            <button onclick="closeModal('codex-detail-modal')" class="btn-secondary" style="margin-top:20px;">关闭</button>
         </div>
     </div>
 
@@ -39,28 +75,24 @@
         <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
     </div>
 
-    <!-- ========== 剧情界面 ========== -->
+    <!-- ========== 剧情与游戏主界面 ========== -->
     <div id="prologue-screen" class="screen hidden" onclick="nextPrologue()">
         <div id="prologue-text"></div>
         <button id="btn-skip" onclick="skipPrologue(event)">跳过剧情 ⏭</button>
     </div>
 
-    <!-- ========== 游戏主界面 ========== -->
     <div id="game-screen" class="screen hidden">
         <div id="overlay" onclick="toggleSidebar()"></div>
-
-        <!-- 【重构】多页面侧边栏 -->
+        
+        <!-- 侧边栏 (代码与上一版相同，为节省篇幅折叠了注释) -->
         <div id="sidebar">
-            <!-- 页面1：侧边栏主界面 -->
             <div id="sidebar-main" class="sidebar-page active">
                 <h3>状态属性</h3>
                 <div id="sidebar-stats"></div>
-                
                 <div class="nav-buttons">
                     <button onclick="switchSidebarPage('sidebar-abilities')" class="btn-secondary" style="margin-bottom:5px;">能力值 📊</button>
                     <button onclick="switchSidebarPage('sidebar-bag')" class="btn-secondary">背包 🎒</button>
                 </div>
-
                 <div class="save-actions">
                     <p style="font-size:12px; color:#888; text-align:center;">操作存档：</p>
                     <div class="save-slots">
@@ -73,29 +105,19 @@
                     </div>
                 </div>
             </div>
-
-            <!-- 页面2：能力值界面 -->
             <div id="sidebar-abilities" class="sidebar-page hidden">
                 <button onclick="switchSidebarPage('sidebar-main')" class="btn-back-small">⬅ 返回</button>
                 <h3>能力数值</h3>
-                
                 <div class="tab-buttons">
-                    <button id="tab-btn-combat" onclick="switchAbilityTab('combat')" class="active">战斗数值</button>
-                    <button id="tab-btn-skill" onclick="switchAbilityTab('skill')">技能数值</button>
+                    <button id="tab-btn-combat" onclick="switchAbilityTab('combat')" class="active">战斗</button>
+                    <button id="tab-btn-skill" onclick="switchAbilityTab('skill')">技能</button>
                 </div>
-
-                <div id="ability-content">
-                    <!-- 动态渲染数值 -->
-                </div>
+                <div id="ability-content"></div>
             </div>
-
-            <!-- 页面3：背包界面 -->
             <div id="sidebar-bag" class="sidebar-page hidden">
                 <button onclick="switchSidebarPage('sidebar-main')" class="btn-back-small">⬅ 返回</button>
                 <h3>我的背包 <span id="bag-count" style="font-size:14px; color:#888;">(0/50)</span></h3>
-                <div id="bag-content">
-                    <!-- 动态渲染物品 -->
-                </div>
+                <div id="bag-content"></div>
             </div>
         </div>
 
@@ -103,22 +125,12 @@
             <button class="btn-menu" onclick="toggleSidebar()">☰ 菜单</button>
             <span id="day-display">第 1 天</span>
         </div>
-
         <div id="art-box"></div>
         <div id="text"></div>
         <div id="options"></div>
-        
-        <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
     </div>
 
-    <!-- ========== 成就界面 ========== -->
-    <div id="achievement-screen" class="screen hidden">
-        <h2>成就图鉴</h2>
-        <p class="achievement-hint">【占位文本：目前还没有解锁任何成就】</p>
-        <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
-    </div>
-
-    <!-- ========== 弹窗 ========== -->
+    <!-- 存档弹窗等与上一版相同 -->
     <div id="load-modal" class="modal hidden">
         <div class="modal-content">
             <h3>选择存档位</h3>
@@ -126,7 +138,6 @@
             <button onclick="closeModal('load-modal')" class="btn-secondary" style="margin-top:20px;">取消</button>
         </div>
     </div>
-
     <div id="confirm-modal" class="modal hidden">
         <div class="modal-content">
             <h3 id="confirm-title">提示</h3>
