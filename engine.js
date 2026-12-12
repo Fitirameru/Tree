@@ -519,6 +519,8 @@ function render() {
     document.getElementById("day-display").innerText = `第 ${state.天数} 天 ${formatTime(state.时间)}`;
     // 【新增】更新当前地区显示
     document.getElementById("location-display").innerText = `当前地区：${state.当前地区}`;
+    // 【新增】更新天气显示
+    document.getElementById("weather-display").innerText = `气温：${state.气温}℃ / ${state.天气}`;
     
     const currentEvent = events.find(e => e.id === currentEventId) || events[0];
     document.getElementById("art-box").innerHTML = currentEvent.image ? `<img src="${currentEvent.image}">` : "";
