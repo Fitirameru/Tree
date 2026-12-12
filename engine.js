@@ -556,3 +556,34 @@ loadGlobalCodex();
 
 // 【新增】网页加载完成后，显示引导页
 document.getElementById('welcome-screen').classList.remove('hidden');
+
+// 【新增】理智崩坏乱码特效
+function applyMadnessEffect(element) {
+    // 使用 TreeWalker 只遍历文本节点，绝不破坏 HTML 结构
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, null, false);
+    const glitchChars = ["▓", "▒", "░", "█", "╳", "╬", "┼", "※", "§", "×", "◆", "◇", "▲", "▼"];
+    
+    let node;
+    while (node = walker.nextNode()) {
+        const text = node.nodeValue;
+        // 排除空节点、纯空格或换行
+        if (!text || text.trim() === "") continue;
+        
+        let newText = "";
+        for (let i = 0; i < text.length; i++) {
+            const char = text[i];
+            // 不替换空格和换行符
+            if (char === ' ' || char === '\n') {
+                newText += char;
+            } else {
+                // 5% 概率替换
+                if (Math.random() < 0.05) {
+                    newText += glitchChars[Math.floor(Math.random() * glitchChars.length)];
+                } else {
+                    newText += char;
+                }
+            }
+        }
+        node.nodeValue = newText;
+    }
+}
