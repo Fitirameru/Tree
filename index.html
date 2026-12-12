@@ -34,6 +34,11 @@
         </div>
         <p id="codex-progress" style="font-size:14px; color:#666; margin-bottom:15px;">收集度：0 / 0</p>
         <div id="codex-list" class="codex-list"></div>
+        
+        <!-- 【新增】测试用清空图鉴按钮 -->
+        <div style="margin-top: 30px; text-align: center;">
+            <button onclick="clearCodex()" style="background-color: transparent; color: #ff3b30; border: 1px dashed #ff3b30; font-size: 13px; padding: 8px;">清空所有图鉴数据 (测试用)</button>
+        </div>
     </div>
 
     <div id="codex-detail-modal" class="modal hidden">
@@ -68,16 +73,13 @@
         <button id="btn-skip" onclick="skipPrologue(event)">跳过剧情 ⏭</button>
     </div>
 
-    <!-- 【新增】独立的背包主界面 -->
     <div id="bag-screen" class="screen hidden">
         <button onclick="showScreen('game-screen')" class="btn-back-small">⬅ 返回游戏</button>
         <h2 style="text-align:center;">我的背包</h2>
-        
         <div class="equip-section">
             <h3>装备的容器</h3>
             <div id="equip-slot"></div>
         </div>
-
         <div class="item-section">
             <h3>物品 <span id="bag-count" style="font-size:14px; color:#888; font-weight:normal;">(0/20)</span></h3>
             <div id="bag-list" class="bag-list"></div>
@@ -93,7 +95,6 @@
                 <div id="sidebar-stats"></div>
                 <div class="nav-buttons">
                     <button onclick="switchSidebarPage('sidebar-abilities')" class="btn-secondary" style="margin-bottom:5px;">能力值 📊</button>
-                    <!-- 【修改】点击背包直接进入全屏背包界面 -->
                     <button onclick="openBag()" class="btn-secondary">背包 🎒</button>
                 </div>
                 
