@@ -25,7 +25,6 @@
         <h2>游戏设置</h2>
         <p class="warning-text">⚠️ 最上方的开关目前无实际效果，你只能按着玩！哈哈 :)</p>
         
-        <!-- 【修复】完整恢复你的占位设置项 -->
         <div class="settings-group">
             <div class="setting-item disabled-item"><span>开启血腥暴力画面</span><label class="switch"><input type="checkbox" disabled><span class="slider"></span></label></div>
             <div class="setting-item disabled-item"><span>展示角色立绘</span><label class="switch"><input type="checkbox" checked disabled><span class="slider"></span></label></div>
@@ -33,7 +32,6 @@
             <div class="setting-item disabled-item" style="border-bottom: none;"><span>游戏难度</span><select disabled style="padding:5px; border-radius:5px;"><option>简单</option><option selected>中等</option><option>困难</option></select></div>
         </div>
 
-        <!-- 【修复】恢复真实开关底下的灰色小字说明 -->
         <div class="settings-group" style="border-top: 2px dashed #eee; padding-top: 15px; margin-top: 20px;">
             <div class="setting-item" style="border-bottom: none; padding-bottom: 5px;">
                 <span>操作时弹出确认提示</span>
@@ -46,11 +44,9 @@
                 <label class="switch"><input type="checkbox" id="toggle-show-prob" onchange="toggleShowProbSetting(this.checked)"><span class="slider"></span></label>
             </div>
             <p class="setting-desc">默认开启。在选项中直接显示该事件触发的具体概率。</p>
-            </div>
+        </div>
 
-        <!-- 新增的恢复默认设置按钮 -->
         <button onclick="resetSettings()" class="btn-secondary" style="margin-top: 20px; border: 1px solid #007aff; color: #007aff; background: transparent;">恢复默认设置</button>
-
         <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
     </div>
 
@@ -94,7 +90,8 @@
         <button onclick="showScreen('game-screen')" class="btn-back-small">⬅ 返回游戏</button>
         <h2 style="text-align:center;">我的背包</h2>
         <div class="equip-section"><h3>装备的容器</h3><div id="equip-slot"></div></div>
-        <div class="item-section"><h3>物品 <span id="bag-count">(0/20)</span></h3><div id="bag-list" class="bag-list"></div></div>
+        <!-- 【修改】这里的文案变成了 kg -->
+        <div class="item-section"><h3>物品 <span id="bag-count">(0kg / 20kg)</span></h3><div id="bag-list" class="bag-list"></div></div>
     </div>
 
     <div id="game-screen" class="screen hidden">
