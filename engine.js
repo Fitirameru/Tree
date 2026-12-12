@@ -228,7 +228,14 @@ const TYPE_SPEED = 60;
 
 function startNewGame() { 
     state = JSON.parse(JSON.stringify(initialState)); 
-    state.已解锁地区 = []; // 【修改】剧情开始前，先不默认解锁
+    state.已解锁地区 = []; 
+    
+    // 【规则1：第一天，气温可能在16-32℃之间】
+    state.气温 = Math.floor(Math.random() * 17) + 16; 
+    // 初始天气随机（可从晴、多云、阴里挑一个，这里简化为随机晴或阴）
+    let initWeathers = ["晴", "多云", "阴"];
+    state.天气 = initWeathers[Math.floor(Math.random() * initWeathers.length)];
+
     currentEventId = "start"; 
     isGameOver = false; 
     prologueIndex = 0; 
