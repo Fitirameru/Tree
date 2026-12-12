@@ -113,7 +113,12 @@ function unequipItem(type) {
     }
     state.背包.push(itemKey);
     state.装备栏[type] = null;
-    showToast(`卸下了 ${itemDatabase[itemKey].name}`, `${type}栏位已空出，加成效用已移除`);
+     // 【新增】身体部位的特殊文案
+    if (type === "身体") {
+        showToast(`卸下了 ${itemDatabase[itemKey].name}`, "似乎有点不体面，但在荒岛上似乎也没事。");
+    } else {
+        showToast(`卸下了 ${itemDatabase[itemKey].name}`, `${type}栏位已空出，加成效用已移除`);
+    }
     renderEquipmentScreen();
 }
 
