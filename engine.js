@@ -16,30 +16,14 @@ function loadSettings() {
     document.getElementById('toggle-show-prob').checked = settings.showProb;
 }
 function toggleConfirmSetting(val) { settings.confirmBeforeAction = val; localStorage.setItem('oc_game_settings', JSON.stringify(settings)); }
-function toggleShowProbSetting(val) {
-    settings.showProb = val;
-    localStorage.setItem('oc_game_settings', JSON.stringify(settings));
-    render(); 
-}
-
-// 【新增】恢复默认设置
+function toggleShowProbSetting(val) { settings.showProb = val; localStorage.setItem('oc_game_settings', JSON.stringify(settings)); render(); }
 function resetSettings() {
-    // 恢复默认值（与灰字说明保持完全一致）
-    settings.confirmBeforeAction = true;
-    settings.showProb = true;
-    
-    // 更新界面上的开关状态
-    document.getElementById('toggle-confirm').checked = true;
-    document.getElementById('toggle-show-prob').checked = true;
-    
-    // 保存到本地
-    localStorage.setItem('oc_game_settings', JSON.stringify(settings));
-    
-    // 触发一下重新渲染（让概率文本显示出来）
-    render();
-    
+    settings.confirmBeforeAction = true; settings.showProb = true;
+    document.getElementById('toggle-confirm').checked = true; document.getElementById('toggle-show-prob').checked = true;
+    localStorage.setItem('oc_game_settings', JSON.stringify(settings)); render();
     showToast("设置已重置", "所有选项已恢复为默认开启状态");
 }
+
 function showScreen(screenId) { document.querySelectorAll('.screen').forEach(el => el.classList.add('hidden')); document.getElementById(screenId).classList.remove('hidden'); }
 function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); document.getElementById('overlay').classList.toggle('active'); }
 function switchSidebarPage(pageId) { document.querySelectorAll('.sidebar-page').forEach(el => el.classList.add('hidden')); document.getElementById(pageId).classList.remove('hidden'); if (pageId === 'sidebar-abilities') switchAbilityTab('combat'); }
@@ -120,19 +104,34 @@ function equipItemFromBag(index) {
 
 function unequipItem(type) {
     const itemKey = state.装备栏[type];
-    if (state.背包.length >= state.背包上限) { showAlert("背包已满", "背包空间不足，无法卸下装备！"); return; }
+    if (getBagTotalWeight() + itemDatabase[itemKey].weight > state.背包上限) { 
+        showAlert("背包超重", "背包重量不足，无法卸下装备！"); return; 
+    }
     state.背包.push(itemKey);
     state.装备栏[type] = null;
     showToast(`卸下了 ${itemDatabase[itemKey].name}`, `${type}栏位已空出，加成效用已移除`);
     renderEquipmentScreen();
 }
 
+// 【新增】计算当前背包总重量（防浮点精度丢失）
+function getBagTotalWeight() {
+    let total = 0;
+    state.背包.forEach(itemName => {
+        if (itemDatabase[itemName]) {
+            total += itemDatabase[itemName].weight || 0;
+        }
+    });
+    return Math.round(total * 100) / 100; // 保留两位小数
+}
+
 function renderBagScreen() {
-    document.getElementById('bag-count').innerText = `(${state.背包.length}/${state.背包上限})`;
+    const currentWeight = getBagTotalWeight();
+    document.getElementById('bag-count').innerText = `(${currentWeight.toFixed(2)}kg / ${state.背包上限.toFixed(2)}kg)`;
+    
     const equipSlot = document.getElementById('equip-slot');
     if (state.装备的容器) {
         const containerData = itemDatabase[state.装备的容器];
-        equipSlot.innerHTML = `<div class="equip-card"><div><div style="font-weight:bold;">${containerData.name}</div></div><button onclick="unequipContainer()">卸下</button></div>`;
+        equipSlot.innerHTML = `<div class="equip-card"><div><div style="font-weight:bold;">${containerData.name}</div><div style="font-size:12px; opacity:0.8;">容量 +${containerData.capacity}kg</div></div><button onclick="unequipContainer()">卸下</button></div>`;
     } else { equipSlot.innerHTML = `<div class="empty-equip">未装备容器</div>`; }
 
     const list = document.getElementById('bag-list'); list.innerHTML = "";
@@ -161,8 +160,15 @@ function equipContainerFromBag(index) {
 function unequipContainer() {
     if (!state.装备的容器) return;
     const containerKey = state.装备的容器; const containerData = itemDatabase[containerKey]; const capacityLoss = containerData.capacity;
-    if (state.背包.length + 1 > state.背包上限 - capacityLoss) { showAlert("无法卸下", `背包空间不足！请先清理背包。`); return; }
-    showConfirm("卸下容器", `确定要卸下 ${containerData.name} 吗？容量将减少 ${capacityLoss}。`, () => {
+    
+    // 如果卸下容器，背包上限会减少，此时要判断包里剩下的东西+容器本身的重量，是否超过了新上限
+    const newLimit = state.背包上限 - capacityLoss;
+    if (getBagTotalWeight() + containerData.weight > newLimit) { 
+        showAlert("无法卸下", `背包承重不足！卸下后承重上限将减至 ${newLimit.toFixed(2)}kg，无法装下当前的物品和容器本身。请先清理背包。`); 
+        return; 
+    }
+    
+    showConfirm("卸下容器", `确定要卸下 ${containerData.name} 吗？承重上限将减少 ${capacityLoss}kg。`, () => {
         state.背包上限 -= capacityLoss; state.装备的容器 = null; state.背包.push(containerKey); renderBagScreen();
     });
 }
@@ -208,8 +214,9 @@ function switchCodexTab(tab) {
 function showItemDetail(itemKey) {
     const item = itemDatabase[itemKey]; document.getElementById('codex-detail-name').innerText = item.name; document.getElementById('codex-detail-desc').innerText = item.codexDesc;
     let effectText = ""; if (item.effect) { for (let k in item.effect) effectText += `${k} +${item.effect[k]}<br>`; }
-    if (item.isContainer) effectText += `容量 +${item.capacity}`;
+    if (item.isContainer) effectText += `承重上限 +${item.capacity}kg<br>`;
     if (item.buffs) { for (let k in item.buffs) effectText += `${k}事件倍率 ${item.buffs[k] * 100}%<br>`; }
+    if (item.weight) effectText += `<span style="color:#888;">物品重量：${item.weight.toFixed(2)}kg</span>`;
     document.getElementById('codex-detail-effect').innerHTML = effectText || "无"; document.getElementById('codex-detail-modal').classList.remove('hidden');
 }
 let toastTimer = null;
@@ -237,34 +244,16 @@ function saveGame(slot) {
 function openLoadModal(isFromGame = false) { currentLoadContext = isFromGame ? 'game' : 'menu'; const slotsDiv = document.getElementById('load-slots'); slotsDiv.innerHTML = ""; for (let i = 1; i <= 3; i++) { const saved = localStorage.getItem(`oc_game_save_${i}`); const container = document.createElement("div"); container.className = "slot-container"; const btn = document.createElement("button"); btn.className = "slot-btn"; if (saved) { const data = JSON.parse(saved); btn.innerText = `存档 ${i}：第 ${data.state.天数} 天`; btn.onclick = () => confirmLoad(i); } else { btn.innerText = `存档 ${i}：空`; btn.classList.add("empty"); btn.disabled = true; } container.appendChild(btn); if (saved) { const delBtn = document.createElement("button"); delBtn.className = "btn-delete"; delBtn.innerText = "删除"; delBtn.onclick = () => confirmDelete(i); container.appendChild(delBtn); } slotsDiv.appendChild(container); } document.getElementById('load-modal').classList.remove('hidden'); }
 function confirmLoad(slot) {
     const data = JSON.parse(localStorage.getItem(`oc_game_save_${slot}`));
-    
     const doLoad = () => {
-        state = data.state; 
-        currentEventId = data.currentEventId; 
-        isGameOver = data.isGameOver;
-        closeModal('load-modal'); 
-        toggleSidebar(); 
-        showScreen('game-screen'); 
-        render();
+        state = data.state; currentEventId = data.currentEventId; isGameOver = data.isGameOver;
+        closeModal('load-modal'); toggleSidebar(); showScreen('game-screen'); render();
     };
-    
     if (currentLoadContext === 'game') {
-        // 【新增】深度比对当前进度和存档数据
         const currentCore = JSON.stringify({ state: state, currentEventId: currentEventId, isGameOver: isGameOver });
         const savedCore = JSON.stringify({ state: data.state, currentEventId: data.currentEventId, isGameOver: data.isGameOver });
-        
-        if (currentCore === savedCore) {
-            showToast("无需读取", "当前进度与该存档完全一致");
-            closeModal('load-modal'); // 关掉读档面板，不弹拦截窗
-            return; 
-        }
-        
-        // 数据不一样，正常弹出警告
+        if (currentCore === savedCore) { showToast("无需读取", "当前进度与该存档完全一致"); closeModal('load-modal'); return; }
         showConfirm("读取存档", "读取后当前进度将会丢失，且无法恢复，确定要读取吗？", doLoad);
-    } else {
-        // 主菜单点进来的不需要警告，直接读
-        doLoad();
-    }
+    } else { doLoad(); }
 }
 function confirmDelete(slot) { showConfirm("删除存档", `确定要删除存档 ${slot} 吗？`, () => { localStorage.removeItem(`oc_game_save_${slot}`); openLoadModal(currentLoadContext === 'game'); }); }
 function switchAbilityTab(tab) { document.getElementById('tab-btn-combat').classList.remove('active'); document.getElementById('tab-btn-skill').classList.remove('active'); document.getElementById(`tab-btn-${tab}`).classList.add('active'); const content = document.getElementById('ability-content'); content.innerHTML = ""; if (tab === 'combat') { content.innerHTML = `<div class="sidebar-item"><span>攻击力</span><span class="val">${state.攻击力}</span></div><div class="sidebar-item"><span>防御力</span><span class="val">${state.防御力}</span></div><div class="sidebar-item"><span>暴击率</span><span class="val">${state.暴击率}%</span></div>`; } else { content.innerHTML = `<div class="sidebar-item"><span>采集能力</span><span class="val">${state.采集能力}</span></div>`; } }
@@ -334,12 +323,12 @@ function render() {
                 if (gotItems) {
                     textResult += "你发现了一些物资：";
                     if (gotCoconut) {
-                        if (state.背包.length < state.背包上限) { state.背包.push("椰子"); unlockItem("椰子"); textResult += "椰子 "; } 
-                        else { textResult += "(椰子因为背包满了掉在地上) "; }
+                        if (getBagTotalWeight() + itemDatabase["椰子"].weight <= state.背包上限) { state.背包.push("椰子"); unlockItem("椰子"); textResult += "椰子 "; } 
+                        else { textResult += "(椰子因为背包超重掉在地上) "; }
                     }
                     if (gotShell) {
-                        if (state.背包.length < state.背包上限) { state.背包.push("贝壳"); unlockItem("贝壳"); textResult += "贝壳 "; } 
-                        else { textResult += "(贝壳因为背包满了掉在地上) "; }
+                        if (getBagTotalWeight() + itemDatabase["贝壳"].weight <= state.背包上限) { state.背包.push("贝壳"); unlockItem("贝壳"); textResult += "贝壳 "; } 
+                        else { textResult += "(贝壳因为背包超重掉在地上) "; }
                     }
                 } else { textResult += "你一无所获 "; }
                 
@@ -350,7 +339,7 @@ function render() {
             }
 
             if (opt.action === "rest") {
-                if (!state.触发过帆布袋事件) { state.触发过帆布袋事件 = true; state.装备的容器 = "帆布袋"; state.背包上限 += 30; unlockItem("帆布袋"); currentEventId = "rest_bag"; render(); return; } 
+                if (!state.触发过帆布袋事件) { state.触发过帆布袋事件 = true; state.装备的容器 = "帆布袋"; state.背包上限 += itemDatabase["帆布袋"].capacity; unlockItem("帆布袋"); currentEventId = "rest_bag"; render(); return; } 
                 else { currentEventId = "rest_normal"; render(); return; }
             }
             if (opt.next) currentEventId = opt.next; render(); 
