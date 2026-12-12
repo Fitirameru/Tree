@@ -30,7 +30,6 @@ const initialState = {
     背包上限: 20,         
     装备的容器: null,     
     触发过帆布袋事件: false 
-    // 【删除】这里不再保存图鉴数据，图鉴变成全局的了
 };
 
 const prologueData = [
@@ -45,7 +44,8 @@ const events = [
         image: null, 
         text: "【占位文本：流落荒岛的第一天】",
         options: [
-            { label: "【去海滩寻找物资】", effect: { 精力: -15, 饥饿值: -10, 口渴值: -15 }, action: "searchBeach", next: "beach_result" },
+            // 【修改】加入了 probDesc 字段
+            { label: "【去海滩寻找物资】", effect: { 精力: -15, 饥饿值: -10, 口渴值: -15 }, action: "searchBeach", next: "beach_result", probDesc: " (捡到椰子: 50%)" },
             { label: "【在树林里休息】", effect: { 精力: 20, 饥饿值: -5, 口渴值: -5 }, action: "rest", next: "rest_normal" }
         ]
     },
