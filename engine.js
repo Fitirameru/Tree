@@ -4,31 +4,38 @@ let isGameOver = false;
 let currentLoadContext = 'menu'; 
 let currentCodexTab = 'items';
 
-// 【新增】全局图鉴数据（不跟随存档）
 let globalCodex = { items: [], events: [], characters: [] };
 
-// 启动时加载全局图鉴
 function loadGlobalCodex() {
     const saved = localStorage.getItem('oc_game_codex');
-    if (saved) {
-        globalCodex = JSON.parse(saved);
-    }
+    if (saved) globalCodex = JSON.parse(saved);
 }
-// 保存全局图鉴
 function saveGlobalCodex() {
     localStorage.setItem('oc_game_codex', JSON.stringify(globalCodex));
 }
 
-let settings = { confirmBeforeAction: true };
+// 【新增】加入 showProb 设置项，默认 true
+let settings = { confirmBeforeAction: true, showProb: true };
+
 function loadSettings() {
     const saved = localStorage.getItem('oc_game_settings');
-    if (saved) settings = JSON.parse(saved);
-    const toggle = document.getElementById('toggle-confirm');
-    if (toggle) toggle.checked = settings.confirmBeforeAction;
+    if (saved) {
+        // 兼容旧存档的读取
+        const parsed = JSON.parse(saved);
+        settings = { ...settings, ...parsed };
+    }
+    document.getElementById('toggle-confirm').checked = settings.confirmBeforeAction;
+    document.getElementById('toggle-show-prob').checked = settings.showProb;
 }
 function toggleConfirmSetting(val) {
     settings.confirmBeforeAction = val;
     localStorage.setItem('oc_game_settings', JSON.stringify(settings));
+}
+// 【新增】概率设置切换
+function toggleShowProbSetting(val) {
+    settings.showProb = val;
+    localStorage.setItem('oc_game_settings', JSON.stringify(settings));
+    render(); // 切换后立刻刷新页面显示
 }
 
 function showScreen(screenId) {
@@ -75,7 +82,6 @@ function confirmExitToMenu() {
     });
 }
 
-// ====== 背包系统 ======
 function openBag() {
     toggleSidebar(); 
     showScreen('bag-screen');
@@ -181,7 +187,6 @@ function dropBagItem(index) {
     });
 }
 
-// ====== 图鉴逻辑 ======
 function openCodex() {
     showScreen('codex-screen');
     switchCodexTab('items'); 
@@ -191,7 +196,7 @@ function clearCodex() {
     showConfirm("清空图鉴", "确定要清除所有已解锁的图鉴数据吗？此操作不可逆！", () => {
         globalCodex = { items: [], events: [], characters: [] };
         saveGlobalCodex();
-        switchCodexTab(currentCodexTab); // 刷新当前页
+        switchCodexTab(currentCodexTab); 
         showToast("图鉴已清空", "所有进度已归零");
     });
 }
@@ -206,7 +211,6 @@ function switchCodexTab(tab) {
     listDiv.innerHTML = "";
 
     let db, unlockedList;
-    // 【核心修复】这里全部读取 globalCodex，而不是 state
     if (tab === 'items') { db = itemDatabase; unlockedList = globalCodex.items; } 
     else if (tab === 'events') { db = eventDatabase; unlockedList = globalCodex.events; } 
     else { db = characterDatabase; unlockedList = globalCodex.characters; }
@@ -262,7 +266,6 @@ function showToast(title, sub) {
 }
 
 function unlockItem(itemKey) {
-    // 【核心修复】往 globalCodex 里写，并保存到 localStorage
     if (!globalCodex.items.includes(itemKey)) {
         globalCodex.items.push(itemKey);
         saveGlobalCodex();
@@ -270,7 +273,6 @@ function unlockItem(itemKey) {
     }
 }
 
-// ====== 剧情与存档 ======
 let prologueIndex = 0, typingTimer = null, isTyping = false, fullPrologueText = "";
 const TYPE_SPEED = 60; 
 
@@ -400,7 +402,15 @@ function render() {
     }
 
     currentEvent.options.forEach(opt => {
-        const btn = document.createElement("button"); btn.innerText = opt.label;
+        const btn = document.createElement("button"); 
+        
+        // 【修改】动态拼接概率文本
+        let btnText = opt.label;
+        if (opt.probDesc && settings.showProb) {
+            btnText += opt.probDesc;
+        }
+        btn.innerText = btnText;
+
         btn.onclick = () => {
             if (opt.effect) changeState(opt.effect);
             
@@ -458,6 +468,5 @@ document.addEventListener('touchend', e => {
     else if (swipeDistance < -50 && sidebar.classList.contains('active') && document.getElementById('sidebar-main').classList.contains('hidden') === false) toggleSidebar();
 });
 
-// 初始化时，加载全局设置和全局图鉴
 loadSettings();
 loadGlobalCodex();
