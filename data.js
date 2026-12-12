@@ -1,10 +1,34 @@
 const itemDatabase = {
-    "幸运项链": { name: "幸运项链", codexDesc: "【占位文本】", bagDesc: "【占位文本】", equipType: "饰品", buffs: { 正面概率: 0.1, 负面概率: -0.1 }, weight: 0.05 },
-    "连衣裙": { name: "连衣裙", codexDesc: "【占位文本】", bagDesc: "【占位文本】", equipType: "身体", warmth: 6, weight: 0.40 },
-    "小皮鞋": { name: "小皮鞋", codexDesc: "【占位文本】", bagDesc: "【占位文本】", equipType: "鞋子", warmth: 3, weight: 0.80 },
-    "椰子": { name: "椰子", codexDesc: "【占位文本】", bagDesc: "【占位文本】", effect: { 饱腹: 20, 水分: 20 }, effectDesc: "【恢复少量饱腹与水分】", weight: 1.20, timeCost: 1 },
-    "贝壳": { name: "贝壳", codexDesc: "【占位文本】", bagDesc: "【占位文本】", effect: {}, weight: 0.10 },
-    "帆布袋": { name: "帆布袋", codexDesc: "【占位文本】", bagDesc: "【占位文本】", isContainer: true, capacity: 10, weight: 0.50 }
+    "幸运项链": { 
+        name: "幸运项链", codexDesc: "【占位文本】", bagDesc: "【占位文本】", 
+        category: "装备", // 【新增】分类
+        equipType: "饰品", buffs: { 正面概率: 0.1, 负面概率: -0.1 }, weight: 0.05 
+    },
+    "连衣裙": { 
+        name: "连衣裙", codexDesc: "【占位文本】", bagDesc: "【占位文本】", 
+        category: "装备",
+        equipType: "身体", warmth: 6, weight: 0.40 
+    },
+    "小皮鞋": { 
+        name: "小皮鞋", codexDesc: "【占位文本】", bagDesc: "【占位文本】", 
+        category: "装备",
+        equipType: "鞋子", warmth: 3, weight: 0.80 
+    },
+    "帆布袋": { 
+        name: "帆布袋", codexDesc: "【占位文本】", bagDesc: "【占位文本】", 
+        category: "装备",
+        isContainer: true, capacity: 10, weight: 0.50 
+    },
+    "椰子": { 
+        name: "椰子", codexDesc: "【占位文本】", bagDesc: "【占位文本】", 
+        category: "消耗品",
+        effect: { 饱腹: 20, 水分: 20 }, effectDesc: "【恢复少量饱腹与水分】", weight: 1.20, timeCost: 1 
+    },
+    "贝壳": { 
+        name: "贝壳", codexDesc: "【占位文本】", bagDesc: "【占位文本】", 
+        category: "消耗品", // 暂时归为消耗品
+        effect: {}, weight: 0.10 
+    }
 };
 
 const eventDatabase = { "evt_beach": { name: "海滩搜寻", desc: "【占位】" } };
