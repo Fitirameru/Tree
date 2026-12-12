@@ -3,21 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>终山绮大冒险</title>
+    <title>终山绮的孤岛</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div id="toast" class="toast"><div id="toast-title">提示</div><div id="toast-sub">内容</div></div>
+    <div id="toast" class="toast"><div id="toast-title">提示</div><div id="toast-sub">内容</div></div>
 
-<!-- 新增：引导界面 -->
-<div id="welcome-screen" onclick="enterMenu()">
-    <h1 class="welcome-title">终山绮大冒险</h1>
-    <div class="welcome-press">-Press to start-</div>
-</div>
+    <div id="welcome-screen" onclick="enterMenu()">
+        <h1 class="welcome-title">终山绮大冒险</h1>
+        <div class="welcome-press">-Press to start-</div>
+    </div>
 
-<div id="menu-screen" class="screen hidden">
-        <h1 class="game-title">终山绮大冒险</h1>
+    <div id="menu-screen" class="screen hidden">
+        <h1 class="game-title">终山绮的孤岛</h1>
         <p class="subtitle">【占位文本：副标题】</p>
         <div class="menu-buttons">
             <button onclick="startNewGame()">开始新游戏</button>
@@ -52,7 +51,7 @@
             <p class="setting-desc">默认开启。在选项中直接显示该事件触发的具体概率。</p>
         </div>
 
-        <button onclick="resetSettings()" class="btn-secondary" style="margin-top: 20px; border: 1px solid #007aff; color: #007aff; background: transparent;">恢复默认设置</button>
+        <button onclick="resetSettings()" class="btn-secondary" style="margin-top: 20px; border: 1px solid #4169E1; color: #4169E1; background: transparent;">恢复默认设置</button>
         <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
     </div>
 
@@ -75,10 +74,8 @@
     </div>
 
     <div id="prologue-screen" class="screen hidden" onclick="nextPrologue()">
-    <div id="prologue-text">
-        <span id="prologue-text-content"></span><span id="prologue-hint" class="hidden">▼</span>
-    </div>
-    <button id="btn-skip" onclick="skipPrologue(event)">跳过 ⏭</button>
+        <div id="prologue-text"><span id="prologue-text-content"></span><span id="prologue-hint" class="hidden">▼</span></div>
+        <button id="btn-skip" onclick="skipPrologue(event)">跳过 ⏭</button>
     </div>
 
     <div id="equipment-screen" class="screen hidden">
@@ -98,8 +95,17 @@
         <button onclick="showScreen('game-screen')" class="btn-back-small">⬅ 返回游戏</button>
         <h2 style="text-align:center;">我的背包</h2>
         <div class="equip-section"><h3>装备的容器</h3><div id="equip-slot"></div></div>
-        <!-- 【修改】这里的文案变成了 kg -->
         <div class="item-section"><h3>物品 <span id="bag-count">(0kg / 20kg)</span></h3><div id="bag-list" class="bag-list"></div></div>
+    </div>
+
+    <!-- 【新增】地区探索界面 -->
+    <div id="exploration-screen" class="screen hidden">
+        <button onclick="showScreen('game-screen')" class="btn-back-small">⬅ 返回游戏</button>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom: 20px;">
+            <h2 style="margin:0;">探索记录</h2>
+            <span id="explore-progress-text" style="color:#4169E1; font-weight:bold;">解锁地区：0/0</span>
+        </div>
+        <div id="explore-list" class="explore-list"></div>
     </div>
 
     <div id="game-screen" class="screen hidden">
@@ -111,11 +117,13 @@
                 <div class="nav-buttons">
                     <button onclick="switchSidebarPage('sidebar-abilities')" class="btn-secondary" style="margin-bottom:5px;">能力值</button>
                     <button onclick="openEquipment()" class="btn-secondary" style="margin-bottom:5px;">装备</button>
-                    <button onclick="openBag()" class="btn-secondary">背包</button>
+                    <button onclick="openBag()" class="btn-secondary" style="margin-bottom:5px;">背包</button>
+                    <!-- 【新增】探索按钮 -->
+                    <button onclick="openExploration()" class="btn-secondary">探索</button>
                 </div>
                 <div class="save-actions">
                     <p>操作存档：</p>
-                    <div class="save-slots"><button onclick="saveGame(1)">档位1</button><button onclick="saveGame(2)">档位2</button><button onclick="saveGame(3)">档位3</button></div>
+                    <div class="save-slots"><button onclick="saveGame(1)">存1</button><button onclick="saveGame(2)">存2</button><button onclick="saveGame(3)">存3</button></div>
                     <div class="save-slots" style="margin-top:10px;"><button onclick="openLoadModal(true)" class="btn-secondary">读取存档</button></div>
                     <button onclick="confirmExitToMenu()" class="btn-danger" style="margin-top: 15px;">返回主菜单</button>
                 </div>
@@ -127,7 +135,13 @@
                 <div id="ability-content"></div>
             </div>
         </div>
-        <div class="game-header"><button class="btn-menu" onclick="toggleSidebar()">☰ 菜单</button><span id="day-display">第 1 天</span></div>
+        <div class="game-header">
+            <button class="btn-menu" onclick="toggleSidebar()">☰ 菜单</button>
+            <div style="text-align: right;">
+                <div id="day-display" style="font-weight:bold; color: #4169E1; font-size:16px;">第 1 天 08:00</div>
+                <div id="location-display" style="font-size:12px; color:#aaaaaa;">当前地区：海滩</div>
+            </div>
+        </div>
         <div id="art-box"></div><div id="text"></div><div id="options"></div>
     </div>
 
