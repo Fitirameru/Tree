@@ -219,9 +219,6 @@ function switchAbilityTab(tab) { document.getElementById('tab-btn-combat').class
 function changeState(effect) { for (let key in effect) { if (key === "天数" || key === "背包") continue; let newValue = (state[key] || 0) + effect[key]; if (["精力", "生命", "饥饿值", "口渴值"].includes(key)) { if (newValue > 100) newValue = 100; if (newValue < 0) newValue = 0; } state[key] = newValue; } }
 function goToNextDay() { if (isGameOver) return; state.饥饿值 = Math.max(0, state.饥饿值 - 15); state.口渴值 = Math.max(0, state.口渴值 - 20); state.精力 = Math.max(0, state.精力 - 5); state.天数++; if (state.生命 <= 0) { isGameOver = true; currentEventId = "game_over_death"; } else if (state.天数 > 50) { isGameOver = true; currentEventId = "ending_50"; } else { currentEventId = "start"; } render(); }
 
-// ==========================================
-// 核心渲染：动态概率计算！
-// ==========================================
 function render() {
     const sidebarStats = document.getElementById("sidebar-stats"); sidebarStats.innerHTML = "";
     ["精力", "生命", "饥饿值", "口渴值"].forEach(key => { sidebarStats.innerHTML += `<div class="sidebar-item"><span>${key}</span><span class="val">${state[key]}</span></div>`; });
@@ -232,7 +229,6 @@ function render() {
     document.getElementById("text").innerText = currentEvent.text;
     const optionsDiv = document.getElementById("options"); optionsDiv.innerHTML = "";
 
-    // 【新增】计算全局正面和负面概率的乘区
     let posMultiplier = 1; let negMultiplier = 1;
     for (let slot in state.装备栏) {
         const itemKey = state.装备栏[slot];
@@ -249,7 +245,6 @@ function render() {
         const btn = document.createElement("button"); 
         let btnText = opt.label;
 
-        // 【新增】如果是海滩搜寻事件，动态生成概率文本并追加
         if (opt.action === "searchBeach" && settings.showProb) {
             let finalPosProb = 0.5 * posMultiplier;
             if (finalPosProb > 1) finalPosProb = 1;
