@@ -25,6 +25,10 @@ function resetSettings() {
 }
 
 function showScreen(screenId) { document.querySelectorAll('.screen').forEach(el => el.classList.add('hidden')); document.getElementById(screenId).classList.remove('hidden'); }
+function enterMenu() {
+    document.getElementById('welcome-screen').classList.add('hidden');
+    showScreen('menu-screen');
+}
 function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); document.getElementById('overlay').classList.toggle('active'); }
 function switchSidebarPage(pageId) { document.querySelectorAll('.sidebar-page').forEach(el => el.classList.add('hidden')); document.getElementById(pageId).classList.remove('hidden'); if (pageId === 'sidebar-abilities') switchAbilityTab('combat'); }
 function closeModal(modalId) { document.getElementById(modalId).classList.add('hidden'); }
@@ -383,10 +387,11 @@ function render() {
             const btn = document.createElement("button"); 
             btn.innerText = opt.label;
             btn.onclick = () => { 
-                if (opt.next === "restart") {
-                    showScreen('menu-screen');
-                    isGameOver = false; // 重置状态，防止下次进游戏卡死
-                } else { 
+            if (opt.next === "restart") {
+                 showScreen('welcome-screen'); // 【修改】死亡后跳回引导页
+                 document.getElementById('welcome-screen').classList.remove('hidden'); // 确保引导页没被隐藏
+            isGameOver = false; 
+            } else { 
                     if (opt.effect) changeState(opt.effect); 
                     currentEventId = opt.next; 
                     render(); 
@@ -518,3 +523,6 @@ document.addEventListener('touchend', e => {
 
 loadSettings();
 loadGlobalCodex();
+
+// 【新增】网页加载完成后，显示引导页
+document.getElementById('welcome-screen').classList.remove('hidden');
