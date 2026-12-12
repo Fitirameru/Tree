@@ -178,16 +178,15 @@ function useBagItem(index) {
             if (val > 0) { hasPositive = true; let limit = ["精力", "生命", "饥饿值", "口渴值"].includes(key) ? 100 : 999999; if (state[key] < limit) isAllPositiveFull = false; }
         }
         const doUse = () => {
-            changeState(itemData.effect); 
+        // 【修改】先扣除时间（此时如果是0不会变成负数），再结算物品恢复
+        if (itemData.timeCost) addTime(itemData.timeCost);
+    
+          changeState(itemData.effect); 
             state.背包.splice(index, 1);
-            
-            // 使用物品消耗时间，并平滑扣除
-            if (itemData.timeCost) addTime(itemData.timeCost);
-            
-            // 使用定性文本
+    
             let subText = itemData.effectDesc || "已使用";
             showToast(`使用了 ${itemName}`, subText);
-            
+    
             renderBagScreen(); render();
         };
         if (hasPositive && isAllPositiveFull) { showConfirm("属性已满", `确定还要使用 ${itemName} 吗？`, doUse); } else { doUse(); }
@@ -303,7 +302,7 @@ function render() {
     
     statsConfig.forEach(cfg => {
         let val = state[cfg.key] || 0;
-        let displayVal = Math.floor(val); // 界面显示取整
+        let displayVal = Math.floor(val); // 【退回】界面显示取整
         let pct = Math.max(0, Math.min(100, val)); // 进度条百分比
         sidebarStats.innerHTML += `
             <div class="stat-row">
