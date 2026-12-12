@@ -145,6 +145,9 @@ function renderBagScreen() {
         let useBtnHtml = `<button class="btn-use" onclick="useBagItem(${index})">使用</button>`;
         if (itemData && itemData.isContainer) {
             useBtnHtml = `<button class="btn-use" onclick="equipContainerFromBag(${index})">装备</button>`;
+        } else if (itemName === "贝壳") {
+            // 【新增】把贝壳的使用按钮置灰且不可点击
+            useBtnHtml = `<button class="btn-use" disabled style="background-color: #ccc; cursor: not-allowed;">使用</button>`;
         }
 
         div.innerHTML = `
@@ -496,20 +499,67 @@ function render() {
         btn.onclick = () => {
             if (opt.effect) changeState(opt.effect);
             
+            // 这是 render 内部按钮点击事件里的代码
             if (opt.action === "searchBeach") {
                 state.采集能力 += 1; 
-                let gotCoconut = Math.random() < 0.5; 
-                if (gotCoconut) {
-                    if (state.背包.length < state.背包上限) { 
-                        state.背包.push("椰子");
-                        unlockItem("椰子"); 
-                        let nextEvt = events.find(e => e.id === opt.next); if(nextEvt) nextEvt.text = "【搜寻结束。你幸运地发现了一个椰子！(已放入背包)】";
+    
+                // 1. 判定物资掉落（50%总概率）
+                let gotItems = Math.random() < 0.5;
+                let gotCoconut = false;
+                let gotShell = false;
+    
+                if (gotItems) {
+                    let itemRoll = Math.random();
+                    if (itemRoll < 0.4) {
+                        gotCoconut = true; // 40% 椰子
+                    } else if (itemRoll < 0.8) {
+                        gotShell = true;   // 40% 贝壳
                     } else {
-                        let nextEvt = events.find(e => e.id === opt.next); if(nextEvt) nextEvt.text = "【搜寻结束。你发现了椰子，但背包已经满了！】";
+                        gotCoconut = true; // 20% 两个都有
+                        gotShell = true;
+                    }
+                }
+    
+                // 2. 判定负面事件（5%被螃蟹夹）
+                let gotCrab = Math.random() < 0.05;
+    
+                // 3. 组装文案与背包处理
+                let textResult = "【搜寻结束。";
+    
+                if (gotItems) {
+                    textResult += "你发现了一些物资：";
+                    if (gotCoconut) {
+                        if (state.背包.length < state.背包上限) {
+                            state.背包.push("椰子");
+                            unlockItem("椰子");
+                            textResult += "椰子 ";
+                        } else {
+                            textResult += "(椰子因为背包满了掉在地上) ";
+                        }
+                    }
+                    if (gotShell) {
+                        if (state.背包.length < state.背包上限) {
+                            state.背包.push("贝壳");
+                            unlockItem("贝壳");
+                            textResult += "贝壳 ";
+                        } else {
+                            textResult += "(贝壳因为背包满了掉在地上) ";
+                        }
                     }
                 } else {
-                    let nextEvt = events.find(e => e.id === opt.next); if(nextEvt) nextEvt.text = "【搜寻结束。你一无所获，但积累了经验。】";
+                    textResult += "你一无所获 ";
                 }
+    
+                // 追加负面事件文案
+                if (gotCrab) {
+                    changeState({ 生命: -5 }); // 扣除一点点血量
+                    textResult += "。哎呀！你在翻找时被一只螃蟹夹到了手，生命值-5！ ";
+                }
+    
+                textResult += "】";
+    
+                let nextEvt = events.find(e => e.id === opt.next); 
+                if(nextEvt) nextEvt.text = textResult;
             }
 
             if (opt.action === "rest") {
