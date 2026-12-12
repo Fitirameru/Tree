@@ -301,15 +301,83 @@ function skipPrologue(e) {
 function saveGame(slot) {
     const saveData = { state: state, currentEventId: currentEventId, isGameOver: isGameOver, timestamp: Date.now() };
     const existingSaveStr = localStorage.getItem(`oc_game_save_${slot}`);
+    
     if (existingSaveStr) {
         const existingSave = JSON.parse(existingSaveStr);
         const currentCore = JSON.stringify({ state: state, currentEventId: currentEventId, isGameOver: isGameOver });
         const existingCore = JSON.stringify({ state: existingSave.state, currentEventId: existingSave.currentEventId, isGameOver: existingSave.isGameOver });
-        if (currentCore === existingCore) { showToast("无需覆盖", "当前状态已是最新存档"); return; }
-        showConfirm("覆盖存档", `存档 ${slot} 已存在，确定覆盖吗？`, () => { localStorage.setItem(`oc_game_save_${slot}`, JSON.stringify(saveData)); showToast("存档成功", `已保存到存档位 ${slot}`); });
-    } else { localStorage.setItem(`oc_game_save_${slot}`, JSON.stringify(saveData)); showToast("存档成功", `已保存到存档位 ${slot}`); }
+        
+        if (currentCore === existingCore) { 
+            showToast("无需覆盖", "当前状态已是最新存档"); 
+            closeModal('load-modal'); 
+            return; 
+        }
+        
+        showConfirm("覆盖存档", `存档 ${slot} 已存在，确定覆盖吗？`, () => { 
+            localStorage.setItem(`oc_game_save_${slot}`, JSON.stringify(saveData)); 
+            showToast("存档成功", `已保存到存档位 ${slot}`); 
+            closeModal('load-modal'); 
+            openSlotModal('save', currentLoadContext === 'game'); // 刷新列表
+        });
+    } else { 
+        localStorage.setItem(`oc_game_save_${slot}`, JSON.stringify(saveData)); 
+        showToast("存档成功", `已保存到存档位 ${slot}`); 
+        closeModal('load-modal'); 
+        openSlotModal('save', currentLoadContext === 'game'); // 刷新列表
+    }
 }
-function openLoadModal(isFromGame = false) { currentLoadContext = isFromGame ? 'game' : 'menu'; const slotsDiv = document.getElementById('load-slots'); slotsDiv.innerHTML = ""; for (let i = 1; i <= 3; i++) { const saved = localStorage.getItem(`oc_game_save_${i}`); const container = document.createElement("div"); container.className = "slot-container"; const btn = document.createElement("button"); btn.className = "slot-btn"; if (saved) { const data = JSON.parse(saved); btn.innerText = `存档 ${i}：第 ${data.state.天数} 天`; btn.onclick = () => confirmLoad(i); } else { btn.innerText = `存档 ${i}：空`; btn.classList.add("empty"); btn.disabled = true; } container.appendChild(btn); if (saved) { const delBtn = document.createElement("button"); delBtn.className = "btn-delete"; delBtn.innerText = "删除"; delBtn.onclick = () => confirmDelete(i); container.appendChild(delBtn); } slotsDiv.appendChild(container); } document.getElementById('load-modal').classList.remove('hidden'); }
+let currentSlotMode = 'load'; // 记录当前弹窗是存档还是读档
+
+function openSlotModal(mode, isFromGame = false) {
+    currentSlotMode = mode;
+    currentLoadContext = isFromGame ? 'game' : 'menu';
+    
+    // 动态改弹窗标题
+    const modalTitle = document.querySelector('#load-modal h3');
+    if (modalTitle) {
+        modalTitle.innerText = mode === 'save' ? '选择保存的存档位' : '选择读取的存档位';
+    }
+
+    const slotsDiv = document.getElementById('load-slots'); 
+    slotsDiv.innerHTML = "";
+    
+    for (let i = 1; i <= 3; i++) {
+        const saved = localStorage.getItem(`oc_game_save_${i}`);
+        const container = document.createElement("div"); 
+        container.className = "slot-container";
+        const btn = document.createElement("button"); 
+        btn.className = "slot-btn";
+        
+        if (saved) {
+            const data = JSON.parse(saved); 
+            btn.innerText = `存档 ${i}：第 ${data.state.天数} 天`;
+            btn.onclick = () => {
+                if (currentSlotMode === 'save') saveGame(i);
+                else confirmLoad(i);
+            };
+        } else { 
+            btn.innerText = `存档 ${i}：空`; 
+            if (mode === 'load') {
+                btn.classList.add("empty"); 
+                btn.disabled = true; 
+            } else {
+                // 如果是存档模式，空档位也可以直接点击保存
+                btn.onclick = () => saveGame(i);
+            }
+        }
+        container.appendChild(btn);
+        
+        if (saved) {
+            const delBtn = document.createElement("button"); 
+            delBtn.className = "btn-delete"; 
+            delBtn.innerText = "删除";
+            delBtn.onclick = () => confirmDelete(i); 
+            container.appendChild(delBtn);
+        }
+        slotsDiv.appendChild(container);
+    }
+    document.getElementById('load-modal').classList.remove('hidden');
+}
 function confirmLoad(slot) {
     const data = JSON.parse(localStorage.getItem(`oc_game_save_${slot}`));
     const doLoad = () => {
@@ -323,7 +391,13 @@ function confirmLoad(slot) {
         showConfirm("读取存档", "读取后当前进度将会丢失，且无法恢复，确定要读取吗？", doLoad);
     } else { doLoad(); }
 }
-function confirmDelete(slot) { showConfirm("删除存档", `确定要删除存档 ${slot} 吗？`, () => { localStorage.removeItem(`oc_game_save_${slot}`); openLoadModal(currentLoadContext === 'game'); }); }
+function confirmDelete(slot) { 
+    showConfirm("删除存档", `确定要删除存档 ${slot} 吗？`, () => { 
+        localStorage.removeItem(`oc_game_save_${slot}`); 
+        // 删除后根据当前模式刷新弹窗
+        openSlotModal(currentSlotMode, currentLoadContext === 'game'); 
+    }); 
+}
 function switchAbilityTab(tab) { document.getElementById('tab-btn-combat').classList.remove('active'); document.getElementById('tab-btn-skill').classList.remove('active'); document.getElementById(`tab-btn-${tab}`).classList.add('active'); const content = document.getElementById('ability-content'); content.innerHTML = ""; if (tab === 'combat') { content.innerHTML = `<div class="sidebar-item"><span>攻击力</span><span class="val">${state.攻击力}</span></div><div class="sidebar-item"><span>防御力</span><span class="val">${state.防御力}</span></div><div class="sidebar-item"><span>暴击率</span><span class="val">${state.暴击率}%</span></div>`; } else { content.innerHTML = `<div class="sidebar-item"><span>采集能力</span><span class="val">${state.采集能力}</span></div>`; } }
 function changeState(effect) { for (let key in effect) { if (key === "天数" || key === "时间" || key === "背包") continue; let newValue = (state[key] || 0) + effect[key]; if (["精力", "生命", "饥饿值", "口渴值"].includes(key)) { if (newValue > 100) newValue = 100; if (newValue < 0) newValue = 0; } state[key] = newValue; } }
 
