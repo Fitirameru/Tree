@@ -54,10 +54,8 @@ input:checked + .slider:before { transform: translateX(22px); }
 /* 剧情界面 */
 #prologue-screen { background-color: #000000; color: #ffffff; border: 2px solid #ffffff; display: flex; flex-direction: column; justify-content: flex-start; padding-top: 80px; align-items: center; font-size: 18px; line-height: 1.8; cursor: pointer; }
 #prologue-text { text-align: justify; min-height: 200px; width: 100%; }
-/* ▼紧贴文字，并闪烁 */
 #prologue-hint { display: inline-block; color: #ffffff; font-size: 16px; margin-left: 2px; vertical-align: bottom; animation: blink 1s infinite; }
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-
 #btn-skip { position: absolute; bottom: 30px; right: 30px; width: auto; padding: 8px 16px; font-size: 14px; background-color: #000000; color: #ffffff; border: 1px solid #ffffff; margin: 0; }
 #btn-skip:active { background-color: #333333; }
 
@@ -103,6 +101,12 @@ input:checked + .slider:before { transform: translateX(22px); }
 .equip-item-name { font-weight: bold; color: #4169E1; font-size: 14px; }
 .equip-empty { color: #555555; font-size: 13px; }
 
+/* 装备总加成面板 */
+#equip-total-bonus { margin-top: 25px; padding-top: 15px; border-top: 1px dashed #ffffff; }
+#equip-total-bonus h3 { font-size: 15px; color: #ffffff; margin-bottom: 10px; }
+.bonus-item { font-size: 14px; color: #aaaaaa; margin-bottom: 5px; display: flex; justify-content: space-between; }
+.bonus-val { color: #4169E1; font-weight: bold; }
+
 .equip-section, .item-section { margin-bottom: 20px; }
 .equip-section h3, .item-section h3 { font-size: 15px; color: #ffffff; border-bottom: 1px dashed #555555; padding-bottom: 8px; margin-bottom: 10px; }
 .equip-card { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #000000; border: 1px solid #4169E1; color: #4169E1; }
@@ -126,11 +130,18 @@ input:checked + .slider:before { transform: translateX(22px); }
 .detail-effect-box { background-color: #000000; padding: 12px; font-size: 14px; border: 1px dashed #555555; color: #ffffff; }
 .codex-empty { grid-column: span 2; text-align: center; color: #555555; margin-top: 30px; }
 
+/* 修复图鉴详情的行间距 */
+#codex-detail-modal .modal-content p,
+#codex-detail-modal .detail-effect-box {
+    line-height: 1.8; 
+}
+
 .toast { position: fixed; top: 20px; right: 20px; background: #000000; color: #ffffff; border: 1px solid #ffffff; padding: 12px 20px; z-index: 10000; opacity: 0; transform: translateY(-20px); pointer-events: none; transition: all 0.3s ease; }
 .toast.show { opacity: 1; transform: translateY(0); }
 #toast-title { font-weight: bold; font-size: 15px; margin-bottom: 4px; color: #4169E1; }
 #toast-sub { font-size: 12px; color: #aaaaaa; }
 
+/* 弹窗 */
 #overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); z-index: 998; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
 #overlay.active { opacity: 1; pointer-events: auto; }
 .modal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); z-index: 1000; display: flex; justify-content: center; align-items: center; }
@@ -138,55 +149,20 @@ input:checked + .slider:before { transform: translateX(22px); }
 .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
 .modal-actions button { flex: 1; margin: 0; }
 .slot-container { display: flex; gap: 10px; align-items: center; margin: 10px 0; }
-.slot-btn { flex: 1; background-color: #000000; color: #ffffff; text-align: left; padding: 15px; border: 1px solid #555555; margin: 0; }
+.slot-btn { flex: 1; background-color: #000000; color: #ffffff; text-align: left; padding: 15px; border: 1px solid #555555; margin: 0; line-height: 1.5; }
 .btn-delete { width: 60px; background-color: #ff0000; color: #fff; margin: 0; padding: 15px 0; font-size: 14px; border: none; }
 
-button { display: block; width: 100%; padding: 14px; margin: 10px 0; font-size: 16px; font-weight: 500; background-color: #4169E1; color: #ffffff; border: none; cursor: pointer; font-family: inherit; border-radius: 0; line-height: 1.5; }
-button:active { filter: brightness(0.8); }
-.btn-danger { background-color: #ff0000; color: #fff; }
-.btn-back { margin-top: 30px; background-color: #000000; color: #ffffff; border: 1px solid #ffffff; }
+/* 确认弹窗文字行高 */
+#confirm-msg { line-height: 1.6; }
 
-/* 引导页全屏容器 */
-#welcome-screen {
-    position: fixed;
-    top: 0; left: 0; width: 100vw; height: 100vh;
-    background-color: #000000;
-    z-index: 10000;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-}
+/* 引导页 */
+#welcome-screen { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: #000000; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+.welcome-title { font-size: 36px; color: #ffffff; letter-spacing: 4px; margin-top: -20vh; animation: dropIn 1.5s ease-out forwards; }
+@keyframes dropIn { 0% { transform: translateY(-100px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+.welcome-press { position: absolute; bottom: 15vh; font-size: 20px; color: #ffffff; letter-spacing: 2px; animation: slowBlink 2s infinite; }
+@keyframes slowBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
 
-/* 标题下落动画 */
-.welcome-title {
-    font-size: 36px;
-    color: #ffffff;
-    letter-spacing: 4px;
-    margin-top: -20vh; /* 让位置偏上一点 */
-    animation: dropIn 1.5s ease-out forwards;
-}
-@keyframes dropIn {
-    0% { transform: translateY(-100px); opacity: 0; }
-    100% { transform: translateY(0); opacity: 1; }
-}
-
-/* 缓慢闪烁的提示语 */
-.welcome-press {
-    position: absolute;
-    bottom: 15vh; /* 靠下 */
-    font-size: 20px;
-    color: #ffffff;
-    letter-spacing: 2px;
-    animation: slowBlink 2s infinite;
-}
-@keyframes slowBlink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.2; } /* 闪烁幅度更平缓 */
-}
-
-/* 探索界面的样式 */
+/* 探索 */
 .explore-list { display: flex; flex-direction: column; gap: 20px; margin-top: 20px; }
 .explore-card { background: #000; border: 1px solid #555; padding: 15px; }
 .explore-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: bold; font-size: 16px; color: #fff; }
@@ -198,8 +174,7 @@ button:active { filter: brightness(0.8); }
 .explore-details .text-gray { color: #aaaaaa; }
 .explore-details .text-highlight { color: #4169E1; }
 
-/* 修复图鉴详情的行间距 */
-#codex-detail-modal .modal-content p,
-#codex-detail-modal .detail-effect-box {
-    line-height: 1.8; 
-}
+button { display: block; width: 100%; padding: 14px; margin: 10px 0; font-size: 16px; font-weight: 500; background-color: #4169E1; color: #ffffff; border: none; cursor: pointer; font-family: inherit; border-radius: 0; line-height: 1.5; }
+button:active { filter: brightness(0.8); }
+.btn-danger { background-color: #ff0000; color: #fff; }
+.btn-back { margin-top: 30px; background-color: #000000; color: #ffffff; border: 1px solid #ffffff; }
