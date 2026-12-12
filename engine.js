@@ -425,6 +425,8 @@ function render() {
     }
 
     document.getElementById("day-display").innerText = `第 ${state.天数} 天 ${formatTime(state.时间)}`;
+    // 【新增】更新当前地区显示
+    document.getElementById("location-display").innerText = `当前地区：${state.当前地区}`;
     
     const currentEvent = events.find(e => e.id === currentEventId) || events[0];
     document.getElementById("art-box").innerHTML = currentEvent.image ? `<img src="${currentEvent.image}">` : "";
@@ -497,6 +499,7 @@ function render() {
             
             if (opt.action === "searchBeach") {
                 state.采集能力 += 1; 
+                addExplorationProgress("海滩", 20); // 【新增】增加探索度
                 
                 let finalPosProb = 0.5 * posMultiplier;
                 let finalNegProb = 0.05 * negMultiplier;
@@ -611,4 +614,84 @@ function applyMadnessEffect(element) {
         }
         node.nodeValue = newText;
     }
+}
+
+// ====== 探索系统 ======
+function openExploration() {
+    toggleSidebar();
+    showScreen('exploration-screen');
+    renderExploration();
+}
+
+function renderExploration() {
+    document.getElementById('explore-progress-text').innerText = `解锁地区：${state.已解锁地区.length}/${Object.keys(locationsDatabase).length}`;
+    const list = document.getElementById('explore-list');
+    list.innerHTML = "";
+
+    for (let key in locationsDatabase) {
+        const loc = locationsDatabase[key];
+        const isUnlocked = state.已解锁地区.includes(key);
+        const progress = state.地区探索度[key] || 0;
+        
+        const card = document.createElement("div");
+        card.className = "explore-card";
+        
+        let html = `
+            <div class="explore-header">
+                <span>${isUnlocked ? loc.name : "？？？"}</span>
+                <span style="font-size:14px; color:#888;">${isUnlocked ? progress + "%" : "未解锁"}</span>
+            </div>
+            <div class="explore-bar">
+                <div class="explore-segment ${progress > 0 ? 'filled' : ''}"></div>
+                <div class="explore-segment ${progress >= 34 ? 'filled' : ''}"></div>
+                <div class="explore-segment ${progress >= 67 ? 'filled' : ''}"></div>
+            </div>
+            <div class="explore-details">
+        `;
+
+        if (isUnlocked) {
+            if (progress > 0 && progress < 34) {
+                html += `<p class="text-gray">${loc.desc}</p>`;
+            } else if (progress >= 34 && progress < 67) {
+                html += `<p class="text-gray">${loc.desc}</p>`;
+                html += `<p>危险等级：<span class="text-highlight">${loc.danger}</span></p>`;
+                html += `<p>物资丰富度：<span class="text-highlight">${loc.wealth}</span></p>`;
+            } else if (progress >= 67) {
+                html += `<p class="text-gray">${loc.desc}</p>`;
+                html += `<p>危险等级：<span class="text-highlight">${loc.danger}</span></p>`;
+                html += `<p>物资丰富度：<span class="text-highlight">${loc.wealth}</span></p>`;
+                html += `<p>常见物资：<span class="text-highlight">${loc.items}</span></p>`;
+            } else {
+                html += `<p class="text-gray">【尚未踏入此处，没有任何信息。】</p>`;
+            }
+        } else {
+            html += `<p class="text-gray">【未知的领域】</p>`;
+        }
+
+        html += `</div>`;
+        card.innerHTML = html;
+        list.appendChild(card);
+    }
+}
+
+function addExplorationProgress(locName, amount) {
+    // 如果没有解锁，先解锁并提示
+    if (!state.已解锁地区.includes(locName)) {
+        state.已解锁地区.push(locName);
+        showToast(`解锁地区：${locName}`, "已记录至探索档案");
+    }
+
+    let oldProgress = state.地区探索度[locName] || 0;
+    let newProgress = Math.min(100, oldProgress + amount);
+    
+    // 阶段突破提示
+    if (oldProgress < 34 && newProgress >= 34) {
+        showToast(`探索深入：${locName}`, "解锁了危险等级与物资丰富度");
+    } else if (oldProgress < 67 && newProgress >= 67) {
+        showToast(`探索深入：${locName}`, "解锁了该地区的常见物资");
+    } else if (oldProgress < 100 && newProgress >= 100) {
+        showToast(`探索完成：${locName}`, "对该地区已了如指掌");
+    }
+    
+    state.地区探索度[locName] = newProgress;
 }
