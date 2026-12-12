@@ -113,15 +113,12 @@ function unequipItem(type) {
     renderEquipmentScreen();
 }
 
-// 【新增】计算当前背包总重量（防浮点精度丢失）
 function getBagTotalWeight() {
     let total = 0;
     state.背包.forEach(itemName => {
-        if (itemDatabase[itemName]) {
-            total += itemDatabase[itemName].weight || 0;
-        }
+        if (itemDatabase[itemName]) total += itemDatabase[itemName].weight || 0;
     });
-    return Math.round(total * 100) / 100; // 保留两位小数
+    return Math.round(total * 100) / 100; 
 }
 
 function renderBagScreen() {
@@ -161,7 +158,6 @@ function unequipContainer() {
     if (!state.装备的容器) return;
     const containerKey = state.装备的容器; const containerData = itemDatabase[containerKey]; const capacityLoss = containerData.capacity;
     
-    // 如果卸下容器，背包上限会减少，此时要判断包里剩下的东西+容器本身的重量，是否超过了新上限
     const newLimit = state.背包上限 - capacityLoss;
     if (getBagTotalWeight() + containerData.weight > newLimit) { 
         showAlert("无法卸下", `背包承重不足！卸下后承重上限将减至 ${newLimit.toFixed(2)}kg，无法装下当前的物品和容器本身。请先清理背包。`); 
@@ -182,11 +178,16 @@ function useBagItem(index) {
             if (val > 0) { hasPositive = true; let limit = ["精力", "生命", "饥饿值", "口渴值"].includes(key) ? 100 : 999999; if (state[key] < limit) isAllPositiveFull = false; }
         }
         const doUse = () => {
-            const oldState = JSON.parse(JSON.stringify(state)); 
-            changeState(itemData.effect); state.背包.splice(index, 1);
-            let actualChanges = [];
-            for (let key in itemData.effect) { let diff = state[key] - oldState[key]; if (diff !== 0) actualChanges.push(`${key}${diff > 0 ? '+' : ''}${diff}`); }
-            showToast(`使用了 ${itemName}`, actualChanges.length > 0 ? `${actualChanges.join('，')}` : `属性已是满值`);
+            changeState(itemData.effect); 
+            state.背包.splice(index, 1);
+            
+            // 使用物品消耗时间，并平滑扣除
+            if (itemData.timeCost) addTime(itemData.timeCost);
+            
+            // 使用定性文本
+            let subText = itemData.effectDesc || "已使用";
+            showToast(`使用了 ${itemName}`, subText);
+            
             renderBagScreen(); render();
         };
         if (hasPositive && isAllPositiveFull) { showConfirm("属性已满", `确定还要使用 ${itemName} 吗？`, doUse); } else { doUse(); }
@@ -257,14 +258,63 @@ function confirmLoad(slot) {
 }
 function confirmDelete(slot) { showConfirm("删除存档", `确定要删除存档 ${slot} 吗？`, () => { localStorage.removeItem(`oc_game_save_${slot}`); openLoadModal(currentLoadContext === 'game'); }); }
 function switchAbilityTab(tab) { document.getElementById('tab-btn-combat').classList.remove('active'); document.getElementById('tab-btn-skill').classList.remove('active'); document.getElementById(`tab-btn-${tab}`).classList.add('active'); const content = document.getElementById('ability-content'); content.innerHTML = ""; if (tab === 'combat') { content.innerHTML = `<div class="sidebar-item"><span>攻击力</span><span class="val">${state.攻击力}</span></div><div class="sidebar-item"><span>防御力</span><span class="val">${state.防御力}</span></div><div class="sidebar-item"><span>暴击率</span><span class="val">${state.暴击率}%</span></div>`; } else { content.innerHTML = `<div class="sidebar-item"><span>采集能力</span><span class="val">${state.采集能力}</span></div>`; } }
-function changeState(effect) { for (let key in effect) { if (key === "天数" || key === "背包") continue; let newValue = (state[key] || 0) + effect[key]; if (["精力", "生命", "饥饿值", "口渴值"].includes(key)) { if (newValue > 100) newValue = 100; if (newValue < 0) newValue = 0; } state[key] = newValue; } }
-function goToNextDay() { if (isGameOver) return; state.饥饿值 = Math.max(0, state.饥饿值 - 15); state.口渴值 = Math.max(0, state.口渴值 - 20); state.精力 = Math.max(0, state.精力 - 5); state.天数++; if (state.生命 <= 0) { isGameOver = true; currentEventId = "game_over_death"; } else if (state.天数 > 50) { isGameOver = true; currentEventId = "ending_50"; } else { currentEventId = "start"; } render(); }
+function changeState(effect) { for (let key in effect) { if (key === "天数" || key === "时间" || key === "背包") continue; let newValue = (state[key] || 0) + effect[key]; if (["精力", "生命", "饥饿值", "口渴值"].includes(key)) { if (newValue > 100) newValue = 100; if (newValue < 0) newValue = 0; } state[key] = newValue; } }
+
+// 【修改】平滑时间计算系统（按小时扣除）
+function addTime(hours) {
+    if (isGameOver || hours <= 0) return;
+    
+    // 每小时消耗量（一天24小时的总消耗除以24）
+    const hungerPerHour = 15 / 24;
+    const thirstPerHour = 20 / 24;
+    const energyPerHour = 5 / 24;
+    
+    for (let i = 0; i < hours; i++) {
+        state.时间++;
+        if (state.时间 >= 24) {
+            state.时间 = 0;
+            state.天数++;
+        }
+        
+        // 平滑扣除
+        state.饥饿值 = Math.max(0, state.饥饿值 - hungerPerHour);
+        state.口渴值 = Math.max(0, state.口渴值 - thirstPerHour);
+        state.精力 = Math.max(0, state.精力 - energyPerHour);
+        
+        // 触发结局判定
+        if (state.生命 <= 0) { isGameOver = true; currentEventId = "game_over_death"; break; }
+        if (state.天数 > 50) { isGameOver = true; currentEventId = "ending_50"; break; }
+    }
+}
+
+function formatTime(hour) {
+    return `${hour.toString().padStart(2, '0')}:00`;
+}
 
 function render() {
+    // 【重构】状态栏改为进度条形式
     const sidebarStats = document.getElementById("sidebar-stats"); sidebarStats.innerHTML = "";
-    ["精力", "生命", "饥饿值", "口渴值"].forEach(key => { sidebarStats.innerHTML += `<div class="sidebar-item"><span>${key}</span><span class="val">${state[key]}</span></div>`; });
+    const statsConfig = [
+        { key: '精力', color: '#007aff' },
+        { key: '生命', color: '#ff3b30' },
+        { key: '饥饿值', color: '#ff9500' },
+        { key: '口渴值', color: '#5ac8fa' }
+    ];
+    
+    statsConfig.forEach(cfg => {
+        let val = state[cfg.key] || 0;
+        let displayVal = Math.floor(val); // 界面显示取整
+        let pct = Math.max(0, Math.min(100, val)); // 进度条百分比
+        sidebarStats.innerHTML += `
+            <div class="stat-row">
+                <div class="stat-header"><span>${cfg.key}</span><span>${displayVal}</span></div>
+                <div class="bar-container"><div class="bar-fill" style="width: ${pct}%; background: ${cfg.color};"></div></div>
+            </div>
+        `;
+    });
 
-    document.getElementById("day-display").innerText = `第 ${state.天数} 天`;
+    document.getElementById("day-display").innerText = `第 ${state.天数} 天 ${formatTime(state.时间)}`;
+    
     const currentEvent = events.find(e => e.id === currentEventId) || events[0];
     document.getElementById("art-box").innerHTML = currentEvent.image ? `<img src="${currentEvent.image}">` : "";
     document.getElementById("text").innerText = currentEvent.text;
@@ -291,6 +341,10 @@ function render() {
             if (finalPosProb > 1) finalPosProb = 1;
             if (finalPosProb < 0) finalPosProb = 0;
             btnText += ` (拾取物品: ${Math.round(finalPosProb * 100)}%)`;
+        }
+
+        if (opt.timeCost && opt.timeCost > 0) {
+            btnText += `【耗时: ${opt.timeCost}小时】`;
         }
 
         btn.innerText = btnText;
@@ -339,15 +393,23 @@ function render() {
             }
 
             if (opt.action === "rest") {
-                if (!state.触发过帆布袋事件) { state.触发过帆布袋事件 = true; state.装备的容器 = "帆布袋"; state.背包上限 += itemDatabase["帆布袋"].capacity; unlockItem("帆布袋"); currentEventId = "rest_bag"; render(); return; } 
-                else { currentEventId = "rest_normal"; render(); return; }
+                if (!state.触发过帆布袋事件) { state.触发过帆布袋事件 = true; state.装备的容器 = "帆布袋"; state.背包上限 += itemDatabase["帆布袋"].capacity; unlockItem("帆布袋"); currentEventId = "rest_bag"; 
+                
+                if (opt.timeCost) addTime(opt.timeCost);
+                render(); return; } 
+                else { currentEventId = "rest_normal"; 
+                if (opt.timeCost) addTime(opt.timeCost);
+                render(); return; }
             }
+
+            if (opt.timeCost) addTime(opt.timeCost);
+
+            if (isGameOver) { render(); return; }
+
             if (opt.next) currentEventId = opt.next; render(); 
         };
         optionsDiv.appendChild(btn);
     });
-
-    const nextDayBtn = document.createElement("button"); nextDayBtn.innerText = "—— 结束今天的行动 ——"; nextDayBtn.style.marginTop = "30px"; nextDayBtn.style.backgroundColor = "#333"; nextDayBtn.onclick = goToNextDay; optionsDiv.appendChild(nextDayBtn);
 }
 
 let touchStartX = 0; let touchEndX = 0;
