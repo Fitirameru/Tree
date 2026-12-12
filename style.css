@@ -31,7 +31,11 @@ input:checked + .slider:before { transform: translateX(22px); }
 .sidebar-page { flex: 1; display: flex; flex-direction: column; overflow-y: auto; padding: 20px; box-sizing: border-box; }
 .sidebar-page h3 { text-align: center; color: #333; margin-top: 0; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; flex-shrink: 0; }
 
-/* 【新增】进度条样式 */
+/* 【修复】这里是被我不小心删掉的基础列表样式，现在加回来了 */
+.sidebar-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #eee; font-size: 14px; }
+.sidebar-item span.val { font-weight: bold; color: #007aff; font-size: 15px; }
+
+/* 进度条专属样式 */
 .stat-row { display: flex; flex-direction: column; padding: 8px 0; border-bottom: 1px dashed #eee; }
 .stat-header { display: flex; justify-content: space-between; font-size: 13px; color: #666; margin-bottom: 4px; }
 .bar-container { width: 100%; height: 8px; background: #e5e5ea; border-radius: 4px; overflow: hidden; }
