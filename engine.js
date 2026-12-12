@@ -70,15 +70,49 @@ function openEquipment() { toggleSidebar(); showScreen('equipment-screen'); rend
 
 function renderEquipmentScreen() {
     const slots = { "头部": "slot-head", "身体": "slot-body", "左手": "slot-lh", "右手": "slot-rh", "鞋子": "slot-shoes", "饰品": "slot-accessory" };
+    let totalWarmth = 0;
+    let totalPosProb = 0;
+    let totalNegProb = 0;
+
     for (let type in slots) {
         const el = document.getElementById(slots[type]); if(!el) continue;
         const itemKey = state.装备栏[type];
         if (itemKey) {
             const item = itemDatabase[itemKey];
             el.innerHTML = `<div class="equip-item-card"><span class="equip-item-name">${item.name}</span><button onclick="unequipItem('${type}')" style="padding: 4px 8px; font-size: 12px; width: auto; background: #ff3b30; border:none;">卸下</button></div>`;
+            if (item.warmth) totalWarmth += item.warmth;
+            if (item.buffs) {
+                if (item.buffs.正面概率) totalPosProb += item.buffs.正面概率;
+                if (item.buffs.负面概率) totalNegProb += item.buffs.负面概率;
+            }
         } else {
             el.innerHTML = `<span class="equip-empty">空</span>`;
         }
+    }
+
+    // 渲染总加成面板
+    const bonusPanel = document.getElementById('equip-total-bonus');
+    if (bonusPanel) {
+        let bonusHTML = `<h3>装备总加成</h3>`;
+        let hasBonus = false;
+        
+        if (totalWarmth > 0) {
+            bonusHTML += `<div class="bonus-item"><span>总保暖度</span><span class="bonus-val">+${totalWarmth}</span></div>`;
+            hasBonus = true;
+        }
+        if (totalPosProb > 0) {
+            bonusHTML += `<div class="bonus-item"><span>正面事件概率</span><span class="bonus-val">+${Math.round(totalPosProb * 100)}%</span></div>`;
+            hasBonus = true;
+        }
+        if (totalNegProb !== 0) {
+            bonusHTML += `<div class="bonus-item"><span>负面事件概率</span><span class="bonus-val">${totalNegProb > 0 ? '+' : ''}${Math.round(totalNegProb * 100)}%</span></div>`;
+            hasBonus = true;
+        }
+
+        if (!hasBonus) {
+            bonusHTML += `<div style="color:#888; font-size:13px;">暂无任何属性加成</div>`;
+        }
+        bonusPanel.innerHTML = bonusHTML;
     }
 }
 
@@ -99,6 +133,10 @@ function equipItemFromBag(index) {
         if (itemData.buffs.正面概率) buffStrs.push(`正面概率+${itemData.buffs.正面概率 * 100}%`);
         if (itemData.buffs.负面概率) buffStrs.push(`负面概率${itemData.buffs.负面概率 * 100}%`);
         if (buffStrs.length > 0) subText += ` (${buffStrs.join('，')})`;
+    }
+    // 【新增】装备时显示保暖度
+    if (itemData.warmth) {
+        subText += ` (保暖度+${itemData.warmth})`;
     }
     showToast(`装备了 ${itemData.name}`, subText);
     renderBagScreen();
@@ -184,7 +222,7 @@ function useBagItem(index) {
         let hasPositive = false; let isAllPositiveFull = true;
         for (let key in itemData.effect) {
             let val = itemData.effect[key];
-            if (val > 0) { hasPositive = true; let limit = ["精力", "生命", "饥饿值", "口渴值"].includes(key) ? 100 : 999999; if (state[key] < limit) isAllPositiveFull = false; }
+            if (val > 0) { hasPositive = true; let limit = ["精力", "生命", "饱腹", "水分"].includes(key) ? 100 : 999999; if (state[key] < limit) isAllPositiveFull = false; }
         }
         const doUse = () => {
             if (itemData.timeCost) addTime(itemData.timeCost);
@@ -352,7 +390,7 @@ function switchAbilityTab(tab) {
     if (tab === 'combat') { content.innerHTML = `<div class="sidebar-item"><span>攻击力</span><span class="val">${state.攻击力}</span></div><div class="sidebar-item"><span>防御力</span><span class="val">${state.防御力}</span></div><div class="sidebar-item"><span>暴击率</span><span class="val">${state.暴击率}%</span></div>`; } 
     else { content.innerHTML = `<div class="sidebar-item"><span>采集能力</span><span class="val">${state.采集能力}</span></div>`; } 
 }
-function changeState(effect) { for (let key in effect) { if (key === "天数" || key === "时间" || key === "背包") continue; let newValue = (state[key] || 0) + effect[key]; if (["精力", "生命", "饥饿值", "口渴值"].includes(key)) { if (newValue > 100) newValue = 100; if (newValue < 0) newValue = 0; } state[key] = newValue; } }
+function changeState(effect) { for (let key in effect) { if (key === "天数" || key === "时间" || key === "背包") continue; let newValue = (state[key] || 0) + effect[key]; if (["精力", "生命", "饱腹", "水分"].includes(key)) { if (newValue > 100) newValue = 100; if (newValue < 0) newValue = 0; } state[key] = newValue; } }
 
 function getTotalWarmth() { let total = 0; for (let slot in state.装备栏) { const itemKey = state.装备栏[slot]; if (itemKey && itemDatabase[itemKey].warmth) { total += itemDatabase[itemKey].warmth; } } return total; }
 function updateBodyTemp() {
@@ -419,34 +457,27 @@ function updateWeather() {
 function addTime(hours) {
     if (isGameOver || hours <= 0) return;
     const hungerPerHour = 15 / 24, thirstPerHour = 20 / 24;
-    
     for (let i = 0; i < hours; i++) {
         state.时间++; if (state.时间 >= 24) { state.时间 = 0; state.天数++; }
         updateTemperature(); updateWeather(); updateBodyTemp();
         
-        // 【新增】新手保护期判定（前2天，所有自然下降减半）
         let decayMultiplier = (state.天数 <= 2) ? 0.5 : 1.0;
         
-        // 1. 基础饥渴消耗
-        state.饥饿值 = Math.max(0, state.饥饿值 - (hungerPerHour * decayMultiplier));
+        state.饱腹 = Math.max(0, state.饱腹 - (hungerPerHour * decayMultiplier));
         
-        // 体感对饥渴的额外影响
         let extraThirst = 0;
         if (state.体感 >= 91) extraThirst = 2.5;
         else if (state.体感 >= 66) extraThirst = 1;
         
-        state.口渴值 = Math.max(0, state.口渴值 - ((thirstPerHour + extraThirst) * decayMultiplier));
+        state.水分 = Math.max(0, state.水分 - ((thirstPerHour + extraThirst) * decayMultiplier));
         
-        // 2. 饥渴归零掉血
-        if (state.饥饿值 <= 0) { state.生命 = Math.max(0, state.生命 - (2 * decayMultiplier)); }
-        if (state.口渴值 <= 0) { state.生命 = Math.max(0, state.生命 - (3 * decayMultiplier)); }
+        if (state.饱腹 <= 0) { state.生命 = Math.max(0, state.生命 - (2 * decayMultiplier)); }
+        if (state.水分 <= 0) { state.生命 = Math.max(0, state.生命 - (3 * decayMultiplier)); }
         
-        // 3. 理智下降机制
         let sanityLoss = 0;
-        if (state.饥饿值 <= 20) sanityLoss += (0.5 * decayMultiplier); 
-        if (state.口渴值 <= 20) sanityLoss += (0.5 * decayMultiplier);
+        if (state.饱腹 <= 20) sanityLoss += (0.5 * decayMultiplier); 
+        if (state.水分 <= 20) sanityLoss += (0.5 * decayMultiplier);
         
-        // 失温与中暑的直接惩罚
         if (state.体感 <= 10) {
             state.生命 = Math.max(0, state.生命 - (1 * decayMultiplier));
             sanityLoss += (1 * decayMultiplier); 
@@ -457,8 +488,7 @@ function addTime(hours) {
         
         if (sanityLoss > 0) { state.理智 = Math.max(0, state.理智 - sanityLoss); }
 
-        // 4. 舒适恢复（恢复速度保持不变）
-        if (state.饥饿值 >= 80 && state.口渴值 >= 80 && state.体感 >= 36 && state.体感 <= 65) {
+        if (state.饱腹 >= 80 && state.水分 >= 80 && state.体感 >= 36 && state.体感 <= 65) {
             state.生命 = Math.min(100, state.生命 + 0.1); state.理智 = Math.min(100, state.理智 + 0.1);
         }
         
@@ -472,32 +502,31 @@ function render() {
     const sidebarStats = document.getElementById("sidebar-stats"); if(sidebarStats) { sidebarStats.innerHTML = "";
     const statsConfig = [
         { key: '精力', color: '#007aff' }, { key: '生命', color: '#ff3b30' },
-        { key: '饥饿值', color: '#ff9500' }, { key: '口渴值', color: '#5ac8fa' },
+        { key: '饱腹', color: '#ff9500' }, { key: '水分', color: '#5ac8fa' },
         { key: '理智', color: '#BF00FF' }, { key: '体感', color: '#00FF00' }
     ];
     statsConfig.forEach(cfg => {
         let val = state[cfg.key] || 0; let displayVal = Math.floor(val); let pct = Math.max(0, Math.min(100, val)); 
         let isDanger = false; let warningText = ""; let barColor = cfg.color; let textStyle = '';
         if (cfg.key === "体感") {
-            if (val <= 10) { displayVal = "失温"; barColor = "#0000FF"; }
+            if (val <= 10) { displayVal = "失温"; barColor = "#0000FF"; isDanger = true; warningText = "严重失温！生命与理智正在加速流逝，请尽快取暖。"; }
             else if (val <= 35) { displayVal = "寒冷"; barColor = "#5ac8fa"; }
             else if (val <= 65) { displayVal = "舒适"; barColor = "#00FF00"; }
             else if (val <= 90) { displayVal = "炎热"; barColor = "#FF8C00"; }
-            else { displayVal = "中暑"; barColor = "#FF0000"; isDanger = true; warningText = "严重中暑！生命与理智正在加速流逝，口渴加剧，请尽快降温。"; 
-        }
+            else { displayVal = "中暑"; barColor = "#FF0000"; isDanger = true; warningText = "严重中暑！生命与理智正在加速流逝，水分加剧，请尽快降温。"; }
         } else {
             if (cfg.key === "理智" && val > 20 && val <= 40) { textStyle = 'style="color: #ff8c00; font-weight: bold;"'; warningText = "理智处于较低水平，建议寻找平复心境的方法。"; isDanger = true; }
             if (val <= 20) {
                 if (cfg.key === "生命") { isDanger = true; warningText = "生命值目前正处于危险的低水平，可以通过治疗或消除负面状态来恢复。"; }
-                else if (cfg.key === "饥饿值") { isDanger = true; warningText = "饥饿值目前正处于危险的低水平，可以通过寻找并食用食物来恢复。"; }
-                else if (cfg.key === "口渴值") { isDanger = true; warningText = "口渴值目前正处于危险的低水平，可以通过寻找并饮用淡水来恢复。"; }
+                else if (cfg.key === "饱腹") { isDanger = true; warningText = "饱腹目前正处于危险的低水平，可以通过寻找并食用食物来恢复。"; }
+                else if (cfg.key === "水分") { isDanger = true; warningText = "水分目前正处于危险的低水平，可以通过寻找并饮用淡水来恢复。"; }
                 else if (cfg.key === "理智") { isDanger = true; warningText = "理智值目前正处于危险的低水平，可能会引发未知的危险，请尽快寻找恢复理智的方法。"; }
                 if (isDanger) textStyle = 'style="color: #ff3b30; font-weight: bold;"';
             }
         }
         sidebarStats.innerHTML += `<div class="stat-row"><div class="stat-header"><span>${cfg.key}</span><span ${textStyle}>${displayVal}</span></div><div class="bar-container"><div class="bar-fill" style="width: ${pct}%; background: ${barColor};"></div></div>${isDanger ? `<div class="stat-warning">${warningText}</div>` : ''}</div>`;
     });
-    if (state.饥饿值 >= 80 && state.口渴值 >= 80 && state.体感 >= 36 && state.体感 <= 65) {
+    if (state.饱腹 >= 80 && state.水分 >= 80 && state.体感 >= 36 && state.体感 <= 65) {
         sidebarStats.innerHTML += `<div class="stat-warning" style="color: #00FF00; margin-top: 15px; text-align: center;">当前身体状态非常舒适，生命与理智正在缓慢恢复。</div>`;
     }}
 
@@ -531,24 +560,16 @@ function render() {
         if (opt.action === "searchBeach" && settings.showProb) { let f = 0.5 * posMultiplier; if(f>1)f=1; if(f<0)f=0; descParts.push(`<span style="color:#fff;">概率：</span><span style="color:#4169E1;">${Math.round(f * 100)}%</span>`); }
         if (opt.timeCost && opt.timeCost > 0) descParts.push(`<span style="color:#fff;">耗时：</span><span style="color:#4169E1;">${opt.timeCost}小时</span>`);
         
-        // 【新增】计算实际精力消耗（前2天减半）
         let actualEnergyCost = (state.天数 <= 2 && opt.energyCost) ? (opt.energyCost * 0.5) : (opt.energyCost || 0);
 
         if (actualEnergyCost > 0 && state.精力 < actualEnergyCost) {
-            isEnergyEnough = false;
             descParts.push(`<span style="color:#ff3b30;">精力不足</span>`);
-            btn.disabled = true;
-            btn.style.backgroundColor = '#222222'; 
-            btn.style.border = '1px dashed #555555';
-        } else {
-            btn.style.backgroundColor = '#000000'; 
-            btn.style.border = '1px solid #ffffff';
-        }
+            btn.disabled = true; btn.style.backgroundColor = '#222'; btn.style.border = '1px dashed #555';
+        } else { btn.style.backgroundColor = '#000'; btn.style.border = '1px solid #fff'; }
 
         let btnHTML = `<div style="font-size:16px; font-weight:bold; margin-bottom: 6px; color: #fff;">${actionName}</div>`;
         if (descParts.length > 0) btnHTML += `<div style="font-size:12px; font-weight:normal; line-height:1.5;">${descParts.join(`<span style="color:#aaa; margin:0 8px;">│</span>`)}</div>`;
         btn.innerHTML = btnHTML;
-        
         
         btn.onclick = () => {
             if (actualEnergyCost > 0 && state.精力 < actualEnergyCost) return;
