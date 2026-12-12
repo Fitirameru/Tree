@@ -6,7 +6,7 @@ body {
     padding: 20px;
     display: flex;
     justify-content: center;
-    overflow-x: hidden; /* 防止侧滑时出现横向滚动条 */
+    overflow-x: hidden;
 }
 
 .screen {
@@ -32,111 +32,100 @@ body {
 .btn-secondary { background-color: #e5e5ea; color: #1d1d1f; }
 .btn-secondary:active { background-color: #d1d1d6; }
 
-/* === 游戏界面 === */
-.game-header { margin-bottom: 20px; }
-.btn-menu {
-    width: auto;
-    padding: 8px 12px;
-    font-size: 14px;
-    background-color: #e5e5ea;
-    color: #333;
-    margin: 0;
-    border-radius: 6px;
+/* === 剧情界面 === */
+#prologue-screen {
+    background-color: #000;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+    font-size: 18px;
+    line-height: 1.8;
+    cursor: pointer;
 }
+#prologue-text {
+    text-align: justify;
+    min-height: 200px;
+}
+#btn-skip {
+    position: absolute;
+    bottom: 30px;
+    right: 30px;
+    width: auto;
+    padding: 8px 16px;
+    font-size: 14px;
+    background-color: rgba(255,255,255,0.2);
+    color: #fff;
+    margin: 0;
+}
+#btn-skip:active { background-color: rgba(255,255,255,0.4); }
+
+/* === 游戏界面 === */
+.game-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.btn-menu { width: auto; padding: 8px 12px; font-size: 14px; background-color: #e5e5ea; color: #333; margin: 0; border-radius: 6px; }
 .btn-menu:active { background-color: #d1d1d6; }
+#day-display { font-weight: bold; color: #007aff; }
 
 #text { font-size: 16px; line-height: 1.6; margin: 20px 0; min-height: 80px; }
 #art-box { text-align: center; margin-bottom: 20px; }
 #art-box img { max-width: 100%; max-height: 300px; border-radius: 8px; object-fit: contain; }
 
-/* === 侧边栏 (抽屉) 样式 === */
+/* === 侧边栏 === */
 #sidebar {
     position: fixed;
-    top: 0;
-    left: -280px; /* 默认隐藏在屏幕左侧外 */
-    width: 260px;
-    height: 100vh;
+    top: 0; left: -280px;
+    width: 260px; height: 100vh;
     background-color: #ffffff;
     box-shadow: 2px 0 10px rgba(0,0,0,0.1);
     z-index: 999;
     padding: 30px 20px;
     box-sizing: border-box;
-    transition: transform 0.3s ease-in-out; /* 顺滑的滑动动画 */
+    transition: transform 0.3s ease-in-out;
 }
+#sidebar.active { transform: translateX(280px); }
+#sidebar h3 { text-align: center; color: #333; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+.sidebar-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dashed #eee; font-size: 15px; }
+.sidebar-item span.val { font-weight: bold; color: #007aff; font-size: 16px; }
+.hint-text { position: absolute; bottom: 20px; width: 100%; text-align: center; color: #aaa; font-size: 12px; }
 
-#sidebar.active {
-    transform: translateX(280px); /* 弹出来 */
-}
+/* 侧边栏里的存档按钮 */
+.save-actions { margin-top: 30px; border-top: 1px solid #eee; padding-top: 15px; }
+.save-slots { display: flex; gap: 5px; }
+.save-slots button { padding: 8px 0; font-size: 12px; background-color: #34c759; margin: 5px 0; }
 
-#sidebar h3 {
-    text-align: center;
-    color: #333;
-    margin-bottom: 30px;
-    border-bottom: 1px solid #eee;
-    padding-bottom: 15px;
-}
-
-/* 状态栏里的每一行数值 */
-.sidebar-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 15px 0;
-    border-bottom: 1px dashed #eee;
-    font-size: 16px;
-}
-.sidebar-item span.val {
-    font-weight: bold;
-    color: #007aff;
-    font-size: 18px;
-}
-.hint-text {
-    position: absolute;
-    bottom: 30px;
-    width: 100%;
-    text-align: center;
-    color: #aaa;
-    font-size: 12px;
-}
-
-/* 遮罩层（侧边栏打开时，背景变暗） */
+/* === 遮罩与弹窗 === */
 #overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(0,0,0,0.4);
-    z-index: 998;
-    opacity: 0;
-    pointer-events: none; /* 默认不拦截点击 */
-    transition: opacity 0.3s;
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.4); z-index: 998; opacity: 0; pointer-events: none; transition: opacity 0.3s;
 }
+#overlay.active { opacity: 1; pointer-events: auto; }
 
-#overlay.active {
-    opacity: 1;
-    pointer-events: auto; /* 拦截点击，用于关闭 */
+.modal {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.6); z-index: 1000;
+    display: flex; justify-content: center; align-items: center;
 }
-
-/* 按钮通用 */
-button {
-    display: block;
-    width: 100%;
-    padding: 14px;
+.modal-content {
+    background: white; padding: 25px; border-radius: 12px;
+    width: 80%; max-width: 400px; text-align: center;
+}
+.load-slots button {
+    background-color: #f5f5f7;
+    color: #333;
+    text-align: left;
+    padding: 15px;
     margin: 10px 0;
-    font-size: 16px;
-    font-weight: 500;
-    background-color: #007aff;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
+    border: 1px solid #ddd;
+}
+.load-slots button:active { background-color: #e5e5ea; }
+
+/* === 通用按钮 === */
+button {
+    display: block; width: 100%; padding: 14px; margin: 10px 0; font-size: 16px; font-weight: 500;
+    background-color: #007aff; color: white; border: none; border-radius: 8px; cursor: pointer;
 }
 button:active { background-color: #005bb5; }
-.btn-back {
-    margin-top: 30px;
-    background-color: transparent;
-    color: #007aff;
-    border: 1px solid #007aff;
-}
+.btn-back { margin-top: 30px; background-color: transparent; color: #007aff; border: 1px solid #007aff; }
 .btn-back:active { background-color: #f0f7ff; }
