@@ -23,42 +23,19 @@
     <!-- ========== 设置界面 ========== -->
     <div id="settings-screen" class="screen hidden">
         <h2>游戏设置</h2>
-        <p class="warning-text">⚠️ 我的朋友，顶部这些开关目前只是占位符，点了没实际效果，你只能按着玩！哈哈 :)</p>
-        
+        <p class="warning-text">⚠️ 顶部开关目前无实际效果，你只能按着玩！哈哈 :)</p>
         <div class="settings-group">
-            <div class="setting-item disabled-item">
-                <span>开启血腥暴力画面</span>
-                <label class="switch"><input type="checkbox" disabled><span class="slider"></span></label>
-            </div>
-            <div class="setting-item disabled-item">
-                <span>展示角色立绘</span>
-                <label class="switch"><input type="checkbox" checked disabled><span class="slider"></span></label>
-            </div>
-            <div class="setting-item disabled-item">
-                <span>游戏音量</span>
-                <input type="range" min="0" max="100" value="50" disabled style="width: 100px;">
-            </div>
-            <div class="setting-item disabled-item">
-                <span>游戏难度</span>
-                <select disabled style="padding:5px; border-radius:5px;">
-                    <option>简单</option>
-                    <option selected>中等</option>
-                    <option>困难</option>
-                </select>
-            </div>
+            <div class="setting-item disabled-item"><span>开启血腥暴力画面</span><label class="switch"><input type="checkbox" disabled><span class="slider"></span></label></div>
+            <div class="setting-item disabled-item"><span>展示角色立绘</span><label class="switch"><input type="checkbox" checked disabled><span class="slider"></span></label></div>
+            <div class="setting-item disabled-item"><span>游戏音量</span><input type="range" min="0" max="100" value="50" disabled style="width: 100px;"></div>
+            <div class="setting-item disabled-item"><span>游戏难度</span><select disabled style="padding:5px; border-radius:5px;"><option>简单</option><option selected>中等</option><option>困难</option></select></div>
         </div>
-
         <div class="settings-group" style="border-top: 2px dashed #eee; padding-top: 20px; margin-top: 20px;">
-            <p style="font-size:14px; color:#666; margin-bottom:10px;">👇 下面这个是<b>真正生效</b>的：</p>
             <div class="setting-item">
                 <span>操作时弹出确认提示</span>
-                <label class="switch">
-                    <input type="checkbox" id="toggle-confirm" onchange="toggleConfirmSetting(this.checked)">
-                    <span class="slider"></span>
-                </label>
+                <label class="switch"><input type="checkbox" id="toggle-confirm" onchange="toggleConfirmSetting(this.checked)"><span class="slider"></span></label>
             </div>
         </div>
-
         <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
     </div>
 
@@ -72,23 +49,54 @@
     <div id="game-screen" class="screen hidden">
         <div id="overlay" onclick="toggleSidebar()"></div>
 
-        <!-- 侧边栏 -->
+        <!-- 【重构】多页面侧边栏 -->
         <div id="sidebar">
-            <h3>状态属性</h3>
-            <div id="sidebar-stats"></div>
-            
-            <div class="save-actions">
-                <p style="font-size:12px; color:#888; text-align:center;">操作存档：</p>
-                <div class="save-slots">
-                    <button onclick="saveGame(1)">存1</button>
-                    <button onclick="saveGame(2)">存2</button>
-                    <button onclick="saveGame(3)">存3</button>
+            <!-- 页面1：侧边栏主界面 -->
+            <div id="sidebar-main" class="sidebar-page active">
+                <h3>状态属性</h3>
+                <div id="sidebar-stats"></div>
+                
+                <div class="nav-buttons">
+                    <button onclick="switchSidebarPage('sidebar-abilities')" class="btn-secondary" style="margin-bottom:5px;">能力值 📊</button>
+                    <button onclick="switchSidebarPage('sidebar-bag')" class="btn-secondary">背包 🎒</button>
                 </div>
-                <div class="save-slots" style="margin-top:10px;">
-                    <button onclick="openLoadModal(true)" class="btn-secondary" style="background:#e5e5ea; color:#333; width:100%;">读取存档</button>
+
+                <div class="save-actions">
+                    <p style="font-size:12px; color:#888; text-align:center;">操作存档：</p>
+                    <div class="save-slots">
+                        <button onclick="saveGame(1)">存1</button>
+                        <button onclick="saveGame(2)">存2</button>
+                        <button onclick="saveGame(3)">存3</button>
+                    </div>
+                    <div class="save-slots" style="margin-top:10px;">
+                        <button onclick="openLoadModal(true)" class="btn-secondary" style="background:#e5e5ea; color:#333; width:100%;">读取存档</button>
+                    </div>
                 </div>
             </div>
-            <p class="hint-text">点击空白处关闭</p>
+
+            <!-- 页面2：能力值界面 -->
+            <div id="sidebar-abilities" class="sidebar-page hidden">
+                <button onclick="switchSidebarPage('sidebar-main')" class="btn-back-small">⬅ 返回</button>
+                <h3>能力数值</h3>
+                
+                <div class="tab-buttons">
+                    <button id="tab-btn-combat" onclick="switchAbilityTab('combat')" class="active">战斗数值</button>
+                    <button id="tab-btn-skill" onclick="switchAbilityTab('skill')">技能数值</button>
+                </div>
+
+                <div id="ability-content">
+                    <!-- 动态渲染数值 -->
+                </div>
+            </div>
+
+            <!-- 页面3：背包界面 -->
+            <div id="sidebar-bag" class="sidebar-page hidden">
+                <button onclick="switchSidebarPage('sidebar-main')" class="btn-back-small">⬅ 返回</button>
+                <h3>我的背包 <span id="bag-count" style="font-size:14px; color:#888;">(0/50)</span></h3>
+                <div id="bag-content">
+                    <!-- 动态渲染物品 -->
+                </div>
+            </div>
         </div>
 
         <div class="game-header">
@@ -100,7 +108,7 @@
         <div id="text"></div>
         <div id="options"></div>
         
-        <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单 (不自动保存)</button>
+        <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
     </div>
 
     <!-- ========== 成就界面 ========== -->
@@ -110,7 +118,7 @@
         <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
     </div>
 
-    <!-- ========== 弹窗 1：存档/读档选择界面 ========== -->
+    <!-- ========== 弹窗 ========== -->
     <div id="load-modal" class="modal hidden">
         <div class="modal-content">
             <h3>选择存档位</h3>
@@ -119,7 +127,6 @@
         </div>
     </div>
 
-    <!-- ========== 弹窗 2：通用确认弹窗 (用于防误触) ========== -->
     <div id="confirm-modal" class="modal hidden">
         <div class="modal-content">
             <h3 id="confirm-title">提示</h3>
