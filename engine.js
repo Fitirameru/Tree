@@ -34,25 +34,23 @@ function showConfirm(title, msg, onConfirm) {
     if (!settings.confirmBeforeAction) { onConfirm(); return; }
     document.getElementById('confirm-title').innerText = title;
     document.getElementById('confirm-msg').innerText = msg;
-    document.getElementById('btn-confirm-cancel').style.display = 'block'; // 恢复取消按钮
+    document.getElementById('btn-confirm-cancel').style.display = 'block'; 
     const btnYes = document.getElementById('btn-confirm-yes');
     const newBtnYes = btnYes.cloneNode(true);
     btnYes.parentNode.replaceChild(newBtnYes, btnYes);
     newBtnYes.onclick = () => { closeModal('confirm-modal'); onConfirm(); };
     document.getElementById('confirm-modal').classList.remove('hidden');
 }
-// 【新增】强制提示框（用于报错，无视设置直接弹，且没有取消按钮）
 function showAlert(title, msg) {
     document.getElementById('confirm-title').innerText = title;
     document.getElementById('confirm-msg').innerText = msg;
-    document.getElementById('btn-confirm-cancel').style.display = 'none'; // 隐藏取消按钮
+    document.getElementById('btn-confirm-cancel').style.display = 'none'; 
     const btnYes = document.getElementById('btn-confirm-yes');
     const newBtnYes = btnYes.cloneNode(true);
     btnYes.parentNode.replaceChild(newBtnYes, btnYes);
     newBtnYes.onclick = () => { closeModal('confirm-modal'); };
     document.getElementById('confirm-modal').classList.remove('hidden');
 }
-
 function closeModal(modalId) { document.getElementById(modalId).classList.add('hidden'); }
 
 function confirmExitToMenu() {
@@ -72,7 +70,6 @@ function openBag() {
 function renderBagScreen() {
     document.getElementById('bag-count').innerText = `(${state.背包.length}/${state.背包上限})`;
     
-    // 渲染装备栏
     const equipSlot = document.getElementById('equip-slot');
     if (state.装备的容器) {
         const containerData = itemDatabase[state.装备的容器];
@@ -89,7 +86,6 @@ function renderBagScreen() {
         equipSlot.innerHTML = `<div class="empty-equip">未装备容器</div>`;
     }
 
-    // 渲染物品列表
     const list = document.getElementById('bag-list');
     list.innerHTML = "";
     if (state.背包.length === 0) {
@@ -140,7 +136,6 @@ function unequipContainer() {
     const containerData = itemDatabase[containerKey];
     const capacityLoss = containerData.capacity;
     
-    // 卸下后，物品数+1必须小于等于(上限 - 失去的容量)
     if (state.背包.length + 1 > state.背包上限 - capacityLoss) {
         showAlert("无法卸下", `背包空间不足！卸下后最大容量将减至 ${state.背包上限 - capacityLoss} 格，无法装下当前的物品和容器本身。请先清理背包。`);
         return;
@@ -252,10 +247,16 @@ function unlockItem(itemKey) {
 let prologueIndex = 0, typingTimer = null, isTyping = false, fullPrologueText = "";
 const TYPE_SPEED = 60; 
 
+// 【修复】这里使用了深拷贝，彻底断开与初始模板的联系，防止背包数据串档
 function startNewGame() {
-    state = { ...initialState }; currentEventId = "start"; isGameOver = false; prologueIndex = 0;
-    showScreen('prologue-screen'); renderPrologue();
+    state = JSON.parse(JSON.stringify(initialState)); 
+    currentEventId = "start"; 
+    isGameOver = false; 
+    prologueIndex = 0;
+    showScreen('prologue-screen'); 
+    renderPrologue();
 }
+
 function renderPrologue() {
     if (prologueIndex < prologueData.length) {
         fullPrologueText = prologueData[prologueIndex];
@@ -377,12 +378,11 @@ function render() {
         btn.onclick = () => {
             if (opt.effect) changeState(opt.effect);
             
-            // 处理海滩搜寻
             if (opt.action === "searchBeach") {
                 state.采集能力 += 1; 
                 let gotCoconut = Math.random() < 0.5; 
                 if (gotCoconut) {
-                    if (state.背包.length < state.背包上限) { // 用动态上限
+                    if (state.背包.length < state.背包上限) { 
                         state.背包.push("椰子");
                         unlockItem("椰子"); 
                         let nextEvt = events.find(e => e.id === opt.next); if(nextEvt) nextEvt.text = "【搜寻结束。你幸运地发现了一个椰子！(已放入背包)】";
@@ -394,16 +394,15 @@ function render() {
                 }
             }
 
-            // 【新增】处理休息事件与帆布袋获取
             if (opt.action === "rest") {
                 if (!state.触发过帆布袋事件) {
                     state.触发过帆布袋事件 = true;
                     state.装备的容器 = "帆布袋";
                     state.背包上限 += 30;
                     unlockItem("帆布袋");
-                    currentEventId = "rest_bag"; // 强制跳转到获得袋子的事件
+                    currentEventId = "rest_bag"; 
                     render();
-                    return; // 拦截原本的 next
+                    return; 
                 } else {
                     currentEventId = "rest_normal";
                     render();
