@@ -419,19 +419,46 @@ function updateWeather() {
 function addTime(hours) {
     if (isGameOver || hours <= 0) return;
     const hungerPerHour = 15 / 24, thirstPerHour = 20 / 24;
+    
     for (let i = 0; i < hours; i++) {
         state.时间++; if (state.时间 >= 24) { state.时间 = 0; state.天数++; }
         updateTemperature(); updateWeather(); updateBodyTemp();
-        state.饥饿值 = Math.max(0, state.饥饿值 - hungerPerHour); state.口渴值 = Math.max(0, state.口渴值 - thirstPerHour);
+        
+        // 1. 基础饥渴消耗
+        state.饥饿值 = Math.max(0, state.饥饿值 - hungerPerHour);
+        
+        // 【新增】体感对饥渴的额外影响
+        let extraThirst = 0;
+        if (state.体感 >= 91) extraThirst = 2.5; // 中暑额外扣口渴
+        else if (state.体感 >= 66) extraThirst = 1; // 炎热额外扣口渴
+        
+        state.口渴值 = Math.max(0, state.口渴值 - (thirstPerHour + extraThirst));
+        
+        // 2. 饥渴归零掉血
         if (state.饥饿值 <= 0) { state.生命 = Math.max(0, state.生命 - 2); }
         if (state.口渴值 <= 0) { state.生命 = Math.max(0, state.生命 - 3); }
+        
+        // 3. 理智下降机制（基于饥渴和极端温度）
         let sanityLoss = 0;
-        if (state.饥饿值 <= 20) sanityLoss += 0.5; if (state.口渴值 <= 20) sanityLoss += 0.5;
-        if (state.体感 <= 10 || state.体感 >= 91) sanityLoss += 1;
+        if (state.饥饿值 <= 20) sanityLoss += 0.5; 
+        if (state.口渴值 <= 20) sanityLoss += 0.5;
+        
+        // 【新增】失温与中暑的直接生命/理智惩罚
+        if (state.体感 <= 10) {
+            state.生命 = Math.max(0, state.生命 - 1);
+            sanityLoss += 1; // 额外理智流失
+        } else if (state.体感 >= 91) {
+            state.生命 = Math.max(0, state.生命 - 1.5);
+            sanityLoss += 1.5;
+        }
+        
         if (sanityLoss > 0) { state.理智 = Math.max(0, state.理智 - sanityLoss); }
+
+        // 4. 舒适恢复
         if (state.饥饿值 >= 80 && state.口渴值 >= 80 && state.体感 >= 36 && state.体感 <= 65) {
             state.生命 = Math.min(100, state.生命 + 0.1); state.理智 = Math.min(100, state.理智 + 0.1);
         }
+        
         if (state.生命 <= 0) { isGameOver = true; currentEventId = "game_over_death"; break; }
         if (state.天数 > 50) { isGameOver = true; currentEventId = "ending_50"; break; }
     }
@@ -453,7 +480,8 @@ function render() {
             else if (val <= 35) { displayVal = "寒冷"; barColor = "#5ac8fa"; }
             else if (val <= 65) { displayVal = "舒适"; barColor = "#00FF00"; }
             else if (val <= 90) { displayVal = "炎热"; barColor = "#FF8C00"; }
-            else { displayVal = "中暑"; barColor = "#FF0000"; }
+            else { displayVal = "中暑"; barColor = "#FF0000"; isDanger = true; warningText = "严重中暑！生命与理智正在加速流逝，口渴加剧，请尽快降温。"; 
+        }
         } else {
             if (cfg.key === "理智" && val > 20 && val <= 40) { textStyle = 'style="color: #ff8c00; font-weight: bold;"'; warningText = "理智处于较低水平，建议寻找平复心境的方法。"; isDanger = true; }
             if (val <= 20) {
