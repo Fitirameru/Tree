@@ -10,8 +10,8 @@
 
     <!-- 1. 主菜单界面 -->
     <div id="menu-screen" class="screen">
-        <h1 class="game-title">我的 OC 游戏</h1>
-        <p class="subtitle">与你心中的 TA 相遇</p>
+        <h1 class="game-title">终山绮的孤岛</h1>
+        <p class="subtitle">【占位文本：副标题】</p>
         <div class="menu-buttons">
             <button onclick="startGame()">进入游戏</button>
             <button onclick="showScreen('achievement-screen')" class="btn-secondary">查看成就</button>
@@ -21,26 +21,26 @@
     <!-- 2. 游戏主界面 -->
     <div id="game-screen" class="screen hidden">
         
-        <!-- 侧滑遮罩层（点击空白处可以关掉侧边栏） -->
         <div id="overlay" onclick="toggleSidebar()"></div>
 
-        <!-- 侧边栏状态栏 -->
+        <!-- 侧边栏 -->
         <div id="sidebar">
             <h3>状态属性</h3>
             <div id="sidebar-stats">
-                <!-- 这里的数值会由 JS 自动生成 -->
+                <!-- 数值自动生成 -->
             </div>
             <p class="hint-text">点击空白处关闭</p>
         </div>
 
-        <!-- 游戏主体 -->
         <div class="game-header">
-            <!-- 一个用来手动呼出侧边栏的小按钮，以防手机滑动失灵 -->
             <button class="btn-menu" onclick="toggleSidebar()">☰ 状态</button>
+            <span id="day-display">第 1 天</span>
         </div>
 
         <div id="art-box"></div>
         <div id="text"></div>
+        
+        <!-- 选项区域 -->
         <div id="options"></div>
         
         <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
@@ -49,7 +49,7 @@
     <!-- 3. 成就界面 -->
     <div id="achievement-screen" class="screen hidden">
         <h2>成就图鉴</h2>
-        <p class="achievement-hint">目前还没有解锁任何成就。</p>
+        <p class="achievement-hint">【占位文本：目前还没有解锁任何成就】</p>
         <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
     </div>
 
