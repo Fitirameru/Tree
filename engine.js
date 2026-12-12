@@ -346,29 +346,43 @@ function render() {
         { key: '精力', color: '#007aff' },
         { key: '生命', color: '#ff3b30' },
         { key: '饥饿值', color: '#ff9500' },
-        { key: '口渴值', color: '#5ac8fa' }
+        { key: '口渴值', color: '#5ac8fa' },
+        { key: '理智', color: '#BF00FF' }, // 紫色
+        { key: '体感', color: '#00FF00' }  // 初始绿色
     ];
     
     statsConfig.forEach(cfg => {
         let val = state[cfg.key] || 0;
         let displayVal = Math.floor(val); 
         let pct = Math.max(0, Math.min(100, val)); 
-        
         let isDanger = false;
         let warningText = "";
-        
-        if (val <= 20) {
-            if (cfg.key === "生命") { isDanger = true; warningText = "生命值目前正处于危险的低水平，可以通过治疗或消除负面状态来恢复。"; }
-            else if (cfg.key === "饥饿值") { isDanger = true; warningText = "饥饿值目前正处于危险的低水平，可以通过寻找并食用食物来恢复。"; }
-            else if (cfg.key === "口渴值") { isDanger = true; warningText = "口渴值目前正处于危险的低水平，可以通过寻找并饮用淡水来恢复。"; }
+        let barColor = cfg.color;
+        let textStyle = '';
+
+        // 【新增】体感与理智的特殊处理
+        if (cfg.key === "体感") {
+            if (val <= 10) { displayVal = "失温"; barColor = "#0000FF"; }
+            else if (val <= 35) { displayVal = "寒冷"; barColor = "#5ac8fa"; }
+            else if (val <= 65) { displayVal = "舒适"; barColor = "#00FF00"; }
+            else if (val <= 90) { displayVal = "炎热"; barColor = "#FF8C00"; }
+            else { displayVal = "中暑"; barColor = "#FF0000"; }
+        } else {
+            if (val <= 20) {
+                if (cfg.key === "生命") { isDanger = true; warningText = "生命值目前正处于危险的低水平，可以通过治疗或消除负面状态来恢复。"; }
+                else if (cfg.key === "饥饿值") { isDanger = true; warningText = "饥饿值目前正处于危险的低水平，可以通过寻找并食用食物来恢复。"; }
+                else if (cfg.key === "口渴值") { isDanger = true; warningText = "口渴值目前正处于危险的低水平，可以通过寻找并饮用淡水来恢复。"; }
+                else if (cfg.key === "理智") { isDanger = true; warningText = "理智值目前正处于危险的低水平，可能会引发未知的危险，请尽快寻找恢复理智的方法。"; }
+            }
+            if (isDanger) {
+                textStyle = 'style="color: #ff3b30; font-weight: bold;"';
+            }
         }
 
-        let numStyle = isDanger ? 'style="color: #ff3b30; font-weight: bold;"' : '';
-        
         sidebarStats.innerHTML += `
             <div class="stat-row">
-                <div class="stat-header"><span>${cfg.key}</span><span ${numStyle}>${displayVal}</span></div>
-                <div class="bar-container"><div class="bar-fill" style="width: ${pct}%; background: ${cfg.color};"></div></div>
+                <div class="stat-header"><span>${cfg.key}</span><span ${textStyle}>${displayVal}</span></div>
+                <div class="bar-container"><div class="bar-fill" style="width: ${pct}%; background: ${barColor};"></div></div>
                 ${isDanger ? `<div class="stat-warning">${warningText}</div>` : ''}
             </div>
         `;
@@ -381,17 +395,16 @@ function render() {
     document.getElementById("text").innerText = currentEvent.text;
     const optionsDiv = document.getElementById("options"); optionsDiv.innerHTML = "";
 
-    // 【修复】游戏结束时的专属渲染
     if (isGameOver) {
         currentEvent.options.forEach(opt => {
             const btn = document.createElement("button"); 
             btn.innerText = opt.label;
             btn.onclick = () => { 
-            if (opt.next === "restart") {
-                 showScreen('welcome-screen'); // 【修改】死亡后跳回引导页
-                 document.getElementById('welcome-screen').classList.remove('hidden'); // 确保引导页没被隐藏
-            isGameOver = false; 
-            } else { 
+                if (opt.next === "restart") {
+                    showScreen('welcome-screen');
+                    document.getElementById('welcome-screen').classList.remove('hidden');
+                    isGameOver = false; 
+                } else { 
                     if (opt.effect) changeState(opt.effect); 
                     currentEventId = opt.next; 
                     render(); 
@@ -399,7 +412,7 @@ function render() {
             };
             optionsDiv.appendChild(btn);
         });
-        return; // 结束渲染，不执行下面的普通选项逻辑
+        return; 
     }
 
     let posMultiplier = 1; let negMultiplier = 1;
@@ -423,7 +436,8 @@ function render() {
             isEnergyEnough = false;
             btnText += ` (精力不足)`;
             btn.disabled = true;
-            btn.style.backgroundColor = '#ccc';
+            btn.style.backgroundColor = '#333333';
+            btn.style.color = '#777777';
             btn.style.cursor = 'not-allowed';
         }
 
