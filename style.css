@@ -3,7 +3,7 @@
     src: url('zpix.ttf') format('truetype'); 
 }
 
-/* 全局：黑底白字 */
+/* 全局：黑底白字，强制像素字体 */
 body { 
     font-family: 'PixelFont', system-ui, -apple-system, sans-serif; 
     -webkit-font-smoothing: none; 
@@ -17,14 +17,13 @@ body {
     overflow-x: hidden; 
 }
 
-/* 主体框：方角白线框 */
 .screen { 
     max-width: 600px; 
     width: 100%; 
     background-color: #000000; 
     padding: 30px; 
-    border: 2px solid #ffffff; /* 白色实线框 */
-    border-radius: 0; /* 去掉圆角 */
+    border: 2px solid #ffffff;
+    border-radius: 0; 
     box-sizing: border-box; 
     position: relative; 
     min-height: 80vh; 
@@ -36,12 +35,7 @@ body {
 .subtitle { text-align: center; color: #aaaaaa; margin-bottom: 40px; font-size: 14px; }
 .menu-buttons { display: flex; flex-direction: column; gap: 15px; }
 
-/* 基础按钮：黑底白框，宝蓝色用于强调 */
-.btn-secondary { 
-    background-color: #000000; 
-    color: #ffffff; 
-    border: 1px solid #ffffff; 
-}
+.btn-secondary { background-color: #000000; color: #ffffff; border: 1px solid #ffffff; }
 .btn-secondary:active { background-color: #333333; }
 
 .warning-text { background-color: #000000; color: #ff8c00; border: 1px dashed #ff8c00; padding: 10px; font-size: 13px; text-align: center; }
@@ -50,24 +44,27 @@ body {
 .disabled-item { opacity: 0.5; }
 .setting-desc { font-size: 12px; color: #aaaaaa; margin: 0 0 10px 0; line-height: 1.4; }
 
-/* 开关按钮：方角 */
 .switch { position: relative; display: inline-block; width: 50px; height: 28px; }
 .switch input { opacity: 0; width: 0; height: 0; }
 .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #333333; transition: .4s; border: 1px solid #ffffff; }
 .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: #ffffff; transition: .4s; }
-input:checked + .slider { background-color: #4169E1; } /* 宝蓝色开启 */
+input:checked + .slider { background-color: #4169E1; }
 input:checked + .slider:before { transform: translateX(22px); }
 
 /* 剧情界面 */
-#prologue-screen { background-color: #000000; color: #ffffff; border: 2px solid #ffffff; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px; font-size: 18px; line-height: 1.8; cursor: pointer; }
-#prologue-text { text-align: justify; min-height: 200px; }
+#prologue-screen { background-color: #000000; color: #ffffff; border: 2px solid #ffffff; display: flex; flex-direction: column; justify-content: flex-start; padding-top: 80px; align-items: center; font-size: 18px; line-height: 1.8; cursor: pointer; }
+#prologue-text { text-align: justify; min-height: 200px; width: 100%; }
+/* ▼紧贴文字，并闪烁 */
+#prologue-hint { display: inline-block; color: #ffffff; font-size: 16px; margin-left: 2px; vertical-align: bottom; animation: blink 1s infinite; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
 #btn-skip { position: absolute; bottom: 30px; right: 30px; width: auto; padding: 8px 16px; font-size: 14px; background-color: #000000; color: #ffffff; border: 1px solid #ffffff; margin: 0; }
 #btn-skip:active { background-color: #333333; }
 
 /* 游戏主界面 */
 .game-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
 .btn-menu { width: auto; padding: 8px 12px; font-size: 14px; background-color: #000000; color: #ffffff; border: 1px solid #ffffff; margin: 0; }
-#day-display { font-weight: bold; color: #4169E1; } /* 宝蓝色时间 */
+#day-display { font-weight: bold; color: #4169E1; }
 #text { font-size: 16px; line-height: 1.6; margin: 20px 0; min-height: 80px; color: #ffffff; }
 #art-box img { max-width: 100%; max-height: 300px; border: 1px solid #ffffff; object-fit: contain; }
 
@@ -80,24 +77,23 @@ input:checked + .slider:before { transform: translateX(22px); }
 .sidebar-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #555555; font-size: 14px; }
 .sidebar-item span.val { font-weight: bold; color: #4169E1; font-size: 15px; }
 
-/* 状态条：方形 */
 .stat-row { display: flex; flex-direction: column; padding: 8px 0; border-bottom: 1px dashed #555555; }
 .stat-header { display: flex; justify-content: space-between; font-size: 13px; color: #cccccc; margin-bottom: 4px; }
-.bar-container { width: 100%; height: 10px; background: #333333; border: 1px solid #555555; overflow: hidden; border-radius: 0; /* 方形 */ }
-.bar-fill { height: 100%; border-radius: 0; /* 方形 */ transition: width 0.3s ease; }
-.stat-warning { font-size: 12px; color: #ff0000; margin-top: 6px; line-height: 1.4; } /* 警告字变纯红更醒目 */
+.bar-container { width: 100%; height: 10px; background: #333333; border: 1px solid #555555; overflow: hidden; border-radius: 0; }
+.bar-fill { height: 100%; border-radius: 0; transition: width 0.3s ease; }
+.stat-warning { font-size: 12px; color: #ff0000; margin-top: 6px; line-height: 1.4; }
 
 .nav-buttons { margin-top: 15px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
 .nav-buttons button { padding: 10px; font-size: 14px; margin: 0; }
 .save-actions { margin-top: auto; border-top: 1px solid #ffffff; padding-top: 10px; flex-shrink: 0; }
 .save-slots { display: flex; gap: 5px; }
-.save-slots button { padding: 8px 0; font-size: 12px; background-color: #000000; border: 1px solid #00FF00; color: #00FF00; margin: 5px 0; } /* 存档纯绿 */
+.save-slots button { padding: 8px 0; font-size: 12px; background-color: #000000; border: 1px solid #00FF00; color: #00FF00; margin: 5px 0; }
 .save-slots button:active { background-color: #003300; }
 
 .btn-back-small { width: auto; align-self: flex-start; padding: 5px 10px; font-size: 12px; background-color: #000000; color: #ffffff; border: 1px solid #ffffff; margin-bottom: 10px; flex-shrink: 0; }
 .tab-buttons { display: flex; gap: 5px; margin-bottom: 15px; flex-shrink: 0; }
 .tab-buttons button { flex: 1; margin: 0; padding: 8px; font-size: 13px; background-color: #000000; color: #ffffff; border: 1px solid #555555; }
-.tab-buttons button.active { background-color: #4169E1; color: #ffffff; border-color: #4169E1; } /* 宝蓝色高亮 */
+.tab-buttons button.active { background-color: #4169E1; color: #ffffff; border-color: #4169E1; }
 
 /* 装备与背包 */
 .equipment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
@@ -122,7 +118,6 @@ input:checked + .slider:before { transform: translateX(22px); }
 .btn-use { background-color: #4169E1; color: #fff; }
 .btn-drop { background-color: #ff0000; color: #fff; }
 
-/* 图鉴 */
 #codex-screen h2 { text-align: center; margin-top: 10px; color: #ffffff; }
 .codex-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .codex-item { padding: 15px 10px; text-align: center; font-weight: bold; font-size: 14px; cursor: pointer; }
@@ -131,13 +126,11 @@ input:checked + .slider:before { transform: translateX(22px); }
 .detail-effect-box { background-color: #000000; padding: 12px; font-size: 14px; border: 1px dashed #555555; color: #ffffff; }
 .codex-empty { grid-column: span 2; text-align: center; color: #555555; margin-top: 30px; }
 
-/* 弹出提示 */
 .toast { position: fixed; top: 20px; right: 20px; background: #000000; color: #ffffff; border: 1px solid #ffffff; padding: 12px 20px; z-index: 10000; opacity: 0; transform: translateY(-20px); pointer-events: none; transition: all 0.3s ease; }
 .toast.show { opacity: 1; transform: translateY(0); }
-#toast-title { font-weight: bold; font-size: 15px; margin-bottom: 4px; color: #4169E1; } /* 标题宝蓝 */
+#toast-title { font-weight: bold; font-size: 15px; margin-bottom: 4px; color: #4169E1; }
 #toast-sub { font-size: 12px; color: #aaaaaa; }
 
-/* 遮罩与弹窗 */
 #overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); z-index: 998; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
 #overlay.active { opacity: 1; pointer-events: auto; }
 .modal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); z-index: 1000; display: flex; justify-content: center; align-items: center; }
@@ -148,21 +141,7 @@ input:checked + .slider:before { transform: translateX(22px); }
 .slot-btn { flex: 1; background-color: #000000; color: #ffffff; text-align: left; padding: 15px; border: 1px solid #555555; margin: 0; }
 .btn-delete { width: 60px; background-color: #ff0000; color: #fff; margin: 0; padding: 15px 0; font-size: 14px; border: none; }
 
-/* 全局按钮通用 */
-button { display: block; width: 100%; padding: 14px; margin: 10px 0; font-size: 16px; font-weight: 500; background-color: #4169E1; color: #ffffff; border: none; cursor: pointer; font-family: inherit; border-radius: 0; line-height: 1.5; /* 增加行间距 */ }
+button { display: block; width: 100%; padding: 14px; margin: 10px 0; font-size: 16px; font-weight: 500; background-color: #4169E1; color: #ffffff; border: none; cursor: pointer; font-family: inherit; border-radius: 0; line-height: 1.5; }
 button:active { filter: brightness(0.8); }
 .btn-danger { background-color: #ff0000; color: #fff; }
 .btn-back { margin-top: 30px; background-color: #000000; color: #ffffff; border: 1px solid #ffffff; }
-
-/* 剧情界面的闪烁提示符 */
-#prologue-hint {
-    text-align: center;
-    color: #ffffff;
-    font-size: 20px;
-    margin-top: 20px;
-    animation: blink 1s infinite;
-}
-@keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0; }
-}
