@@ -7,15 +7,34 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="game">
-        <div id="stats"></div>
-        <!-- 这里是未来放立绘的地方 -->
-        <div id="art-box"></div> 
-        <div id="text"></div>
-        <div id="options"></div>
+
+    <!-- 1. 主菜单界面 -->
+    <div id="menu-screen" class="screen">
+        <h1 class="game-title">我的 OC 游戏</h1>
+        <p class="subtitle">与你心中的 TA 相遇</p>
+        <div class="menu-buttons">
+            <button onclick="startGame()">进入游戏</button>
+            <button onclick="showScreen('achievement-screen')" class="btn-secondary">查看成就</button>
+        </div>
     </div>
 
-    <!-- 引入数据和引擎 -->
+    <!-- 2. 游戏主界面 (默认隐藏) -->
+    <div id="game-screen" class="screen hidden">
+        <div id="stats"></div>
+        <div id="art-box"></div>
+        <div id="text"></div>
+        <div id="options"></div>
+        <!-- 加个返回按钮方便测试 -->
+        <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
+    </div>
+
+    <!-- 3. 成就界面 (默认隐藏) -->
+    <div id="achievement-screen" class="screen hidden">
+        <h2>成就图鉴</h2>
+        <p class="achievement-hint">目前还没有解锁任何成就。</p>
+        <button onclick="showScreen('menu-screen')" class="btn-back">返回主菜单</button>
+    </div>
+
     <script src="data.js"></script>
     <script src="engine.js"></script>
 </body>
