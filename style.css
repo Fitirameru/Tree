@@ -145,3 +145,43 @@ button { display: block; width: 100%; padding: 14px; margin: 10px 0; font-size: 
 button:active { filter: brightness(0.8); }
 .btn-danger { background-color: #ff0000; color: #fff; }
 .btn-back { margin-top: 30px; background-color: #000000; color: #ffffff; border: 1px solid #ffffff; }
+
+/* 引导页全屏容器 */
+#welcome-screen {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background-color: #000000;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+/* 标题下落动画 */
+.welcome-title {
+    font-size: 36px;
+    color: #ffffff;
+    letter-spacing: 4px;
+    margin-top: -20vh; /* 让位置偏上一点 */
+    animation: dropIn 1.5s ease-out forwards;
+}
+@keyframes dropIn {
+    0% { transform: translateY(-100px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+/* 缓慢闪烁的提示语 */
+.welcome-press {
+    position: absolute;
+    bottom: 15vh; /* 靠下 */
+    font-size: 20px;
+    color: #ffffff;
+    letter-spacing: 2px;
+    animation: slowBlink 2s infinite;
+}
+@keyframes slowBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; } /* 闪烁幅度更平缓 */
+}
