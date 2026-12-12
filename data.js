@@ -2,7 +2,7 @@ const itemDatabase = {
     "幸运项链": { name: "幸运项链", codexDesc: "【占位文本】", bagDesc: "【占位文本】", equipType: "饰品", buffs: { 正面概率: 0.1, 负面概率: -0.1 }, weight: 0.05 },
     "连衣裙": { name: "连衣裙", codexDesc: "【占位文本】", bagDesc: "【占位文本】", equipType: "身体", warmth: 6, weight: 0.40 },
     "小皮鞋": { name: "小皮鞋", codexDesc: "【占位文本】", bagDesc: "【占位文本】", equipType: "鞋子", warmth: 3, weight: 0.80 },
-    "椰子": { name: "椰子", codexDesc: "【占位文本】", bagDesc: "【占位文本】", effect: { 饥饿值: 20, 口渴值: 20 }, effectDesc: "【恢复少量饥饿与口渴】", weight: 1.20, timeCost: 1 },
+    "椰子": { name: "椰子", codexDesc: "【占位文本】", bagDesc: "【占位文本】", effect: { 饱腹: 20, 水分: 20 }, effectDesc: "【恢复少量饱腹与水分】", weight: 1.20, timeCost: 1 },
     "贝壳": { name: "贝壳", codexDesc: "【占位文本】", bagDesc: "【占位文本】", effect: {}, weight: 0.10 },
     "帆布袋": { name: "帆布袋", codexDesc: "【占位文本】", bagDesc: "【占位文本】", isContainer: true, capacity: 10, weight: 0.50 }
 };
@@ -17,7 +17,7 @@ const locationsDatabase = {
 };
 
 const initialState = {
-    天数: 1, 时间: 8, 精力: 100, 生命: 100, 饥饿值: 100, 口渴值: 100, 理智: 100, 体感: 50, 气温: 16, 天气: "晴",
+    天数: 1, 时间: 8, 精力: 100, 生命: 100, 饱腹: 100, 水分: 100, 理智: 100, 体感: 50, 气温: 16, 天气: "晴",
     攻击力: 0, 防御力: 0, 暴击率: 0, 采集能力: 0,
     背包: ["幸运项链"], 背包上限: 20, 装备的容器: null, 触发过帆布袋事件: false,
     装备栏: { 头部: null, 身体: "连衣裙", 左手: null, 右手: null, 鞋子: "小皮鞋", 饰品: null },
@@ -32,10 +32,10 @@ const prologueData = [
 
 const events = [
     {
-        id: "start", image: null, text: "【占位文本：流落荒岛的第一天，终山绮的内心独白或场景描写】",
+        id: "start", image: null, text: "【占位文本：流落荒岛的第一天】",
         options: [
-            { label: "【去海滩寻找物资】", effect: { 饥饿值: -10, 口渴值: -15 }, energyCost: 15, action: "searchBeach", next: "beach_result", timeCost: 3 },
-            { label: "【在树林里休息】", effect: { 精力: 20, 饥饿值: -5, 口渴值: -5 }, energyCost: 0, action: "rest", next: "rest_normal", timeCost: 2 }
+            { label: "【去海滩寻找物资】", effect: { 饱腹: -10, 水分: -15 }, energyCost: 15, action: "searchBeach", next: "beach_result", timeCost: 3 },
+            { label: "【在树林里休息】", effect: { 精力: 20, 饱腹: -5, 水分: -5 }, energyCost: 0, action: "rest", next: "rest_normal", timeCost: 2 }
         ]
     },
     { id: "beach_result", image: null, text: "正在搜寻……", options: [{ label: "【带着结果返回】", next: "start", timeCost: 0 }] },
