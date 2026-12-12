@@ -14,13 +14,11 @@ function saveGlobalCodex() {
     localStorage.setItem('oc_game_codex', JSON.stringify(globalCodex));
 }
 
-// 【新增】加入 showProb 设置项，默认 true
 let settings = { confirmBeforeAction: true, showProb: true };
 
 function loadSettings() {
     const saved = localStorage.getItem('oc_game_settings');
     if (saved) {
-        // 兼容旧存档的读取
         const parsed = JSON.parse(saved);
         settings = { ...settings, ...parsed };
     }
@@ -31,11 +29,10 @@ function toggleConfirmSetting(val) {
     settings.confirmBeforeAction = val;
     localStorage.setItem('oc_game_settings', JSON.stringify(settings));
 }
-// 【新增】概率设置切换
 function toggleShowProbSetting(val) {
     settings.showProb = val;
     localStorage.setItem('oc_game_settings', JSON.stringify(settings));
-    render(); // 切换后立刻刷新页面显示
+    render(); 
 }
 
 function showScreen(screenId) {
@@ -306,15 +303,36 @@ function nextPrologue() {
 }
 function skipPrologue(e) { if (e) e.stopPropagation(); clearInterval(typingTimer); isTyping = false; prologueIndex = prologueData.length; showScreen('game-screen'); render(); }
 
+// 【修改】加入“无变化不弹窗”的判定
 function saveGame(slot) {
     const saveData = { state: state, currentEventId: currentEventId, isGameOver: isGameOver, timestamp: Date.now() };
-    const doSave = () => { 
+    const existingSaveStr = localStorage.getItem(`oc_game_save_${slot}`);
+    
+    if (existingSaveStr) {
+        const existingSave = JSON.parse(existingSaveStr);
+        
+        // 深度对比核心数据：当前状态、当前事件、是否结束（忽略时间戳）
+        const currentCore = JSON.stringify({ state: state, currentEventId: currentEventId, isGameOver: isGameOver });
+        const existingCore = JSON.stringify({ state: existingSave.state, currentEventId: existingSave.currentEventId, isGameOver: existingSave.isGameOver });
+        
+        if (currentCore === existingCore) {
+            // 完全一样，直接给个提示，不拦截
+            showToast("无需覆盖", "当前状态已是最新存档");
+            return;
+        }
+        
+        // 有区别，弹窗确认覆盖
+        showConfirm("覆盖存档", `存档 ${slot} 已经有记录了，确定要覆盖吗？`, () => {
+            localStorage.setItem(`oc_game_save_${slot}`, JSON.stringify(saveData)); 
+            showToast("存档成功", `已保存到存档位 ${slot}`);
+        });
+    } else {
+        // 空白槽位直接存
         localStorage.setItem(`oc_game_save_${slot}`, JSON.stringify(saveData)); 
         showToast("存档成功", `已保存到存档位 ${slot}`);
-    };
-    if (localStorage.getItem(`oc_game_save_${slot}`)) showConfirm("覆盖存档", `存档 ${slot} 已经有记录了，确定要覆盖吗？`, doSave);
-    else doSave();
+    }
 }
+
 function openLoadModal(isFromGame = false) {
     currentLoadContext = isFromGame ? 'game' : 'menu';
     const slotsDiv = document.getElementById('load-slots'); slotsDiv.innerHTML = "";
@@ -403,12 +421,8 @@ function render() {
 
     currentEvent.options.forEach(opt => {
         const btn = document.createElement("button"); 
-        
-        // 【修改】动态拼接概率文本
         let btnText = opt.label;
-        if (opt.probDesc && settings.showProb) {
-            btnText += opt.probDesc;
-        }
+        if (opt.probDesc && settings.showProb) btnText += opt.probDesc;
         btn.innerText = btnText;
 
         btn.onclick = () => {
