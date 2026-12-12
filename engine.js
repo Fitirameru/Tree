@@ -4,6 +4,7 @@ let isGameOver = false;
 let currentLoadContext = 'menu'; 
 let currentCodexTab = 'items';
 let currentSlotMode = 'load';
+let currentBagTab = '全部'; // 【新增】当前背包分类
 let globalCodex = { items: [], events: [], characters: [] };
 
 function loadGlobalCodex() { const saved = localStorage.getItem('oc_game_codex'); if (saved) globalCodex = JSON.parse(saved); }
@@ -65,14 +66,25 @@ function confirmExitToMenu() {
     else { showConfirm("返回主菜单", "当前进度还未保存，如果返回将会丢失。确定要返回主菜单吗？", () => { toggleSidebar(); showScreen('menu-screen'); }); }
 }
 
-function openBag() { toggleSidebar(); showScreen('bag-screen'); renderBagScreen(); }
+function openBag() { toggleSidebar(); currentBagTab = '全部'; showScreen('bag-screen'); renderBagScreen(); }
 function openEquipment() { toggleSidebar(); showScreen('equipment-screen'); renderEquipmentScreen(); }
+
+// 【新增】背包分类切换
+function switchBagTab(tab) {
+    currentBagTab = tab;
+    document.querySelectorAll('#bag-tabs button').forEach(btn => btn.classList.remove('active'));
+    
+    if (tab === '全部') document.getElementById('bag-tab-all').classList.add('active');
+    else if (tab === '装备') document.getElementById('bag-tab-equip').classList.add('active');
+    else if (tab === '消耗品') document.getElementById('bag-tab-consumable').classList.add('active');
+    else if (tab === '重要物品') document.getElementById('bag-tab-important').classList.add('active');
+
+    renderBagScreen();
+}
 
 function renderEquipmentScreen() {
     const slots = { "头部": "slot-head", "身体": "slot-body", "左手": "slot-lh", "右手": "slot-rh", "鞋子": "slot-shoes", "饰品": "slot-accessory" };
-    let totalWarmth = 0;
-    let totalPosProb = 0;
-    let totalNegProb = 0;
+    let totalWarmth = 0, totalPosProb = 0, totalNegProb = 0;
 
     for (let type in slots) {
         const el = document.getElementById(slots[type]); if(!el) continue;
@@ -81,37 +93,17 @@ function renderEquipmentScreen() {
             const item = itemDatabase[itemKey];
             el.innerHTML = `<div class="equip-item-card"><span class="equip-item-name">${item.name}</span><button onclick="unequipItem('${type}')" style="padding: 4px 8px; font-size: 12px; width: auto; background: #ff3b30; border:none;">卸下</button></div>`;
             if (item.warmth) totalWarmth += item.warmth;
-            if (item.buffs) {
-                if (item.buffs.正面概率) totalPosProb += item.buffs.正面概率;
-                if (item.buffs.负面概率) totalNegProb += item.buffs.负面概率;
-            }
-        } else {
-            el.innerHTML = `<span class="equip-empty">空</span>`;
-        }
+            if (item.buffs) { if (item.buffs.正面概率) totalPosProb += item.buffs.正面概率; if (item.buffs.负面概率) totalNegProb += item.buffs.负面概率; }
+        } else { el.innerHTML = `<span class="equip-empty">空</span>`; }
     }
 
-    // 渲染总加成面板
     const bonusPanel = document.getElementById('equip-total-bonus');
     if (bonusPanel) {
-        let bonusHTML = `<h3>装备总加成</h3>`;
-        let hasBonus = false;
-        
-        if (totalWarmth > 0) {
-            bonusHTML += `<div class="bonus-item"><span>总保暖度</span><span class="bonus-val">+${totalWarmth}</span></div>`;
-            hasBonus = true;
-        }
-        if (totalPosProb > 0) {
-            bonusHTML += `<div class="bonus-item"><span>正面事件概率</span><span class="bonus-val">+${Math.round(totalPosProb * 100)}%</span></div>`;
-            hasBonus = true;
-        }
-        if (totalNegProb !== 0) {
-            bonusHTML += `<div class="bonus-item"><span>负面事件概率</span><span class="bonus-val">${totalNegProb > 0 ? '+' : ''}${Math.round(totalNegProb * 100)}%</span></div>`;
-            hasBonus = true;
-        }
-
-        if (!hasBonus) {
-            bonusHTML += `<div style="color:#888; font-size:13px;">暂无任何属性加成</div>`;
-        }
+        let bonusHTML = `<h3>装备总加成</h3>`; let hasBonus = false;
+        if (totalWarmth > 0) { bonusHTML += `<div class="bonus-item"><span>总保暖度</span><span class="bonus-val">+${totalWarmth}</span></div>`; hasBonus = true; }
+        if (totalPosProb > 0) { bonusHTML += `<div class="bonus-item"><span>正面事件概率</span><span class="bonus-val">+${Math.round(totalPosProb * 100)}%</span></div>`; hasBonus = true; }
+        if (totalNegProb !== 0) { bonusHTML += `<div class="bonus-item"><span>负面事件概率</span><span class="bonus-val">${totalNegProb > 0 ? '+' : ''}${Math.round(totalNegProb * 100)}%</span></div>`; hasBonus = true; }
+        if (!hasBonus) bonusHTML += `<div style="color:#888; font-size:13px;">暂无任何属性加成</div>`;
         bonusPanel.innerHTML = bonusHTML;
     }
 }
@@ -134,35 +126,27 @@ function equipItemFromBag(index) {
         if (itemData.buffs.负面概率) buffStrs.push(`负面概率${itemData.buffs.负面概率 * 100}%`);
         if (buffStrs.length > 0) subText += ` (${buffStrs.join('，')})`;
     }
-    // 【新增】装备时显示保暖度
-    if (itemData.warmth) {
-        subText += ` (保暖度+${itemData.warmth})`;
-    }
+    if (itemData.warmth) subText += ` (保暖度+${itemData.warmth})`;
+    
     showToast(`装备了 ${itemData.name}`, subText);
     renderBagScreen();
 }
 
 function unequipItem(type) {
     const itemKey = state.装备栏[type];
-    if (getBagTotalWeight() + itemDatabase[itemKey].weight > state.背包上限) { 
-        showAlert("背包超重", "背包重量不足，无法卸下装备！"); return; 
-    }
+    if (getBagTotalWeight() + itemDatabase[itemKey].weight > state.背包上限) { showAlert("背包超重", "背包重量不足，无法卸下装备！"); return; }
     state.背包.push(itemKey);
     state.装备栏[type] = null;
     
-    if (type === "身体") {
-        showToast(`卸下了 ${itemDatabase[itemKey].name}`, "似乎有点不体面，但在荒岛上似乎也没事。");
-    } else {
-        showToast(`卸下了 ${itemDatabase[itemKey].name}`, `${type}栏位已空出，加成效用已移除`);
-    }
+    if (type === "身体") showToast(`卸下了 ${itemDatabase[itemKey].name}`, "似乎有点不体面，但在荒岛上似乎也没事。");
+    else showToast(`卸下了 ${itemDatabase[itemKey].name}`, `${type}栏位已空出，加成效用已移除`);
+    
     renderEquipmentScreen();
 }
 
 function getBagTotalWeight() {
     let total = 0;
-    state.背包.forEach(itemName => {
-        if (itemDatabase[itemName]) total += itemDatabase[itemName].weight || 0;
-    });
+    state.背包.forEach(itemName => { if (itemDatabase[itemName]) total += itemDatabase[itemName].weight || 0; });
     return Math.round(total * 100) / 100; 
 }
 
@@ -179,18 +163,31 @@ function renderBagScreen() {
     }
 
     const list = document.getElementById('bag-list'); if(!list) return; list.innerHTML = "";
-    if (state.背包.length === 0) { list.innerHTML = `<div class="empty-equip">空空如也</div>`; return; }
     
-    state.背包.forEach((itemName, index) => {
-        const itemData = itemDatabase[itemName];
+    // 【修改】根据 Tab 过滤物品，但保留原始索引以防用错
+    const displayList = state.背包.map((itemName, originalIndex) => ({ itemName, originalIndex }))
+        .filter(item => {
+            if (currentBagTab === '全部') return true;
+            const itemData = itemDatabase[item.itemName];
+            return itemData && itemData.category === currentBagTab;
+        });
+
+    if (displayList.length === 0) { 
+        list.innerHTML = `<div class="empty-equip">此分类下空空如也</div>`; 
+        return; 
+    }
+    
+    displayList.forEach((item) => {
+        const itemData = itemDatabase[item.itemName];
+        const idx = item.originalIndex;
         const div = document.createElement("div"); div.className = "bag-card";
-        let useBtnHtml = `<button class="btn-use" onclick="useBagItem(${index})">使用</button>`;
+        let useBtnHtml = `<button class="btn-use" onclick="useBagItem(${idx})">使用</button>`;
         if (itemData) {
-            if (itemData.equipType) useBtnHtml = `<button class="btn-use" onclick="equipItemFromBag(${index})">装备</button>`;
-            else if (itemData.isContainer) useBtnHtml = `<button class="btn-use" onclick="equipContainerFromBag(${index})">装备</button>`;
-            else if (itemName === "贝壳") useBtnHtml = `<button class="btn-use" disabled style="background-color: #333; color:#777;">使用</button>`;
+            if (itemData.equipType) useBtnHtml = `<button class="btn-use" onclick="equipItemFromBag(${idx})">装备</button>`;
+            else if (itemData.isContainer) useBtnHtml = `<button class="btn-use" onclick="equipContainerFromBag(${idx})">装备</button>`;
+            else if (item.itemName === "贝壳") useBtnHtml = `<button class="btn-use" disabled style="background-color: #333; color:#777;">使用</button>`;
         }
-        div.innerHTML = `<div class="bag-card-info"><span class="bag-card-name">${itemName}</span><span class="bag-card-desc">${itemData ? itemData.bagDesc : ""}</span></div><div class="bag-card-actions">${useBtnHtml}<button class="btn-drop" onclick="dropBagItem(${index})">扔掉</button></div>`;
+        div.innerHTML = `<div class="bag-card-info"><span class="bag-card-name">${item.itemName}</span><span class="bag-card-desc">${itemData ? itemData.bagDesc : ""}</span></div><div class="bag-card-actions">${useBtnHtml}<button class="btn-drop" onclick="dropBagItem(${idx})">扔掉</button></div>`;
         list.appendChild(div);
     });
 }
@@ -204,12 +201,8 @@ function equipContainerFromBag(index) {
 function unequipContainer() {
     if (!state.装备的容器) return;
     const containerKey = state.装备的容器; const containerData = itemDatabase[containerKey]; const capacityLoss = containerData.capacity;
-    
     const newLimit = state.背包上限 - capacityLoss;
-    if (getBagTotalWeight() + containerData.weight > newLimit) { 
-        showAlert("无法卸下", `背包承重不足！`); 
-        return; 
-    }
+    if (getBagTotalWeight() + containerData.weight > newLimit) { showAlert("无法卸下", `背包承重不足！`); return; }
     
     showConfirm("卸下容器", `确定要卸下 ${containerData.name} 吗？`, () => {
         state.背包上限 -= capacityLoss; state.装备的容器 = null; state.背包.push(containerKey); renderBagScreen();
@@ -226,8 +219,7 @@ function useBagItem(index) {
         }
         const doUse = () => {
             if (itemData.timeCost) addTime(itemData.timeCost);
-            changeState(itemData.effect); 
-            state.背包.splice(index, 1);
+            changeState(itemData.effect); state.背包.splice(index, 1);
             let subText = itemData.effectDesc || "已使用";
             showToast(`使用了 ${itemName}`, subText);
             renderBagScreen(); render();
@@ -339,7 +331,6 @@ function saveGame(slot) {
         showConfirm("覆盖存档", `存档 ${slot} 已存在，确定覆盖吗？`, () => { localStorage.setItem(`oc_game_save_${slot}`, JSON.stringify(saveData)); showToast("存档成功", `已保存到存档位 ${slot}`); closeModal('load-modal'); openSlotModal('save', currentLoadContext === 'game'); });
     } else { localStorage.setItem(`oc_game_save_${slot}`, JSON.stringify(saveData)); showToast("存档成功", `已保存到存档位 ${slot}`); closeModal('load-modal'); openSlotModal('save', currentLoadContext === 'game'); }
 }
-
 function openSlotModal(mode, isFromGame = false) {
     currentSlotMode = mode; currentLoadContext = isFromGame ? 'game' : 'menu';
     const modalTitle = document.querySelector('#load-modal h3');
@@ -359,15 +350,11 @@ function openSlotModal(mode, isFromGame = false) {
             else { btn.onclick = () => saveGame(i); }
         }
         container.appendChild(btn);
-        if (saved) {
-            const delBtn = document.createElement("button"); delBtn.className = "btn-delete"; delBtn.innerText = "删除";
-            delBtn.onclick = () => confirmDelete(i); container.appendChild(delBtn);
-        }
+        if (saved) { const delBtn = document.createElement("button"); delBtn.className = "btn-delete"; delBtn.innerText = "删除"; delBtn.onclick = () => confirmDelete(i); container.appendChild(delBtn); }
         slotsDiv.appendChild(container);
     }
     document.getElementById('load-modal').classList.remove('hidden');
 }
-
 function confirmLoad(slot) {
     const data = JSON.parse(localStorage.getItem(`oc_game_save_${slot}`));
     const doLoad = () => {
