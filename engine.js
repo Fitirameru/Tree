@@ -328,6 +328,26 @@ function render() {
     document.getElementById("text").innerText = currentEvent.text;
     const optionsDiv = document.getElementById("options"); optionsDiv.innerHTML = "";
 
+    // 【修复】游戏结束时的专属渲染
+    if (isGameOver) {
+        currentEvent.options.forEach(opt => {
+            const btn = document.createElement("button"); 
+            btn.innerText = opt.label;
+            btn.onclick = () => { 
+                if (opt.next === "restart") {
+                    showScreen('menu-screen');
+                    isGameOver = false; // 重置状态，防止下次进游戏卡死
+                } else { 
+                    if (opt.effect) changeState(opt.effect); 
+                    currentEventId = opt.next; 
+                    render(); 
+                } 
+            };
+            optionsDiv.appendChild(btn);
+        });
+        return; // 结束渲染，不执行下面的普通选项逻辑
+    }
+
     let posMultiplier = 1; let negMultiplier = 1;
     for (let slot in state.装备栏) {
         const itemKey = state.装备栏[slot];
