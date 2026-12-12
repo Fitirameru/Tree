@@ -73,10 +73,36 @@ function showAlert(title, msg) {
 function closeModal(modalId) { document.getElementById(modalId).classList.add('hidden'); }
 
 function confirmExitToMenu() {
-    showConfirm("返回主菜单", "当前未保存的进度将会丢失，确定要返回主菜单吗？", () => {
-        toggleSidebar(); 
+    // 提取当前的核心状态，用于比对
+    const currentCore = JSON.stringify({ state: state, currentEventId: currentEventId, isGameOver: isGameOver });
+    let isSaved = false;
+
+    // 遍历 1、2、3 三个存档位
+    for (let i = 1; i <= 3; i++) {
+        const saved = localStorage.getItem(`oc_game_save_${i}`);
+        if (saved) {
+            const data = JSON.parse(saved);
+            const savedCore = JSON.stringify({ state: data.state, currentEventId: data.currentEventId, isGameOver: data.isGameOver });
+            // 如果发现当前状态和哪个存档一模一样，说明已经保存过了
+            if (currentCore === savedCore) {
+                isSaved = true;
+                break;
+            }
+        }
+    }
+
+    // 核心判定
+    if (isSaved) {
+        // 已经保存过了，直接退出，不弹烦人的警告
+        toggleSidebar();
         showScreen('menu-screen');
-    });
+    } else {
+        // 有未保存的新进度，弹窗拦截
+        showConfirm("返回主菜单", "当前进度还未保存，如果返回将会丢失。确定要返回主菜单吗？", () => {
+            toggleSidebar(); 
+            showScreen('menu-screen');
+        });
+    }
 }
 
 function openBag() {
