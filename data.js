@@ -12,7 +12,7 @@ const itemDatabase = {
         codexDesc: "【占位文本：图鉴描述。】", 
         bagDesc: "【占位文本：能解渴。】", 
         effect: { 饥饿值: 20, 口渴值: 20 },
-        effectDesc: "【恢复少量饥饿与口渴】", // 【新增】定性描述
+        effectDesc: "【恢复少量饥饿与口渴】", 
         weight: 1.20,
         timeCost: 1 
     },
@@ -66,8 +66,9 @@ const events = [
     {
         id: "start", image: null, text: "【占位文本：流落荒岛的第一天，终山绮的内心独白或场景描写】",
         options: [
-            { label: "【去海滩寻找物资】", effect: { 精力: -15, 饥饿值: -10, 口渴值: -15 }, action: "searchBeach", next: "beach_result", timeCost: 3 },
-            { label: "【在树林里休息】", effect: { 精力: 20, 饥饿值: -5, 口渴值: -5 }, action: "rest", next: "rest_normal", timeCost: 2 }
+            // 【修改】剥离了 effect 里的精力，改用 energyCost 控制
+            { label: "【去海滩寻找物资】", effect: { 饥饿值: -10, 口渴值: -15 }, energyCost: 15, action: "searchBeach", next: "beach_result", timeCost: 3 },
+            { label: "【在树林里休息】", effect: { 精力: 20, 饥饿值: -5, 口渴值: -5 }, energyCost: 0, action: "rest", next: "rest_normal", timeCost: 2 }
         ]
     },
     { id: "beach_result", image: null, text: "正在搜寻……", options: [{ label: "【带着结果返回】", next: "start", timeCost: 0 }] },
