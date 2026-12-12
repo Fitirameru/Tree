@@ -408,6 +408,60 @@ function confirmDelete(slot) {
 function switchAbilityTab(tab) { document.getElementById('tab-btn-combat').classList.remove('active'); document.getElementById('tab-btn-skill').classList.remove('active'); document.getElementById(`tab-btn-${tab}`).classList.add('active'); const content = document.getElementById('ability-content'); content.innerHTML = ""; if (tab === 'combat') { content.innerHTML = `<div class="sidebar-item"><span>攻击力</span><span class="val">${state.攻击力}</span></div><div class="sidebar-item"><span>防御力</span><span class="val">${state.防御力}</span></div><div class="sidebar-item"><span>暴击率</span><span class="val">${state.暴击率}%</span></div>`; } else { content.innerHTML = `<div class="sidebar-item"><span>采集能力</span><span class="val">${state.采集能力}</span></div>`; } }
 function changeState(effect) { for (let key in effect) { if (key === "天数" || key === "时间" || key === "背包") continue; let newValue = (state[key] || 0) + effect[key]; if (["精力", "生命", "饥饿值", "口渴值"].includes(key)) { if (newValue > 100) newValue = 100; if (newValue < 0) newValue = 0; } state[key] = newValue; } }
 
+// 【新增】计算全身总保暖度
+function getTotalWarmth() {
+    let total = 0;
+    for (let slot in state.装备栏) {
+        const itemKey = state.装备栏[slot];
+        if (itemKey && itemDatabase[itemKey].warmth) {
+            total += itemDatabase[itemKey].warmth;
+        }
+    }
+    return total;
+}
+
+// 【新增】更新体感温度（每小时执行）
+function updateBodyTemp() {
+    let temp = state.气温;
+    let warmth = getTotalWarmth();
+    let prevFeel = state.体感;
+    
+    // 规则：9-24℃时向50靠拢，其他温度偏离50
+    if (temp >= 9 && temp <= 24) {
+        if (temp >= 9 && temp <= 15 && warmth >= 7 && warmth <= 12) {
+            state.体感 = Math.min(50, prevFeel + 2);
+        } else if (temp >= 16 && temp <= 24 && warmth >= 4 && warmth <= 10) {
+            state.体感 = Math.min(50, prevFeel + 2);
+        }
+    } 
+    else {
+        // 低温区间
+        if (temp >= -4 && temp <= 8 && warmth < 8) {
+            state.体感 = Math.max(0, prevFeel - 3);
+        } else if (temp >= -12 && temp <= -5 && warmth < 12) {
+            state.体感 = Math.max(0, prevFeel - 3);
+        } else if (temp >= -20 && temp <= -13 && warmth < 14) {
+            state.体感 = Math.max(0, prevFeel - 8);
+        }
+        // 高温区间
+        else if (temp >= 25 && temp <= 32 && warmth > 8) {
+            state.体感 = Math.min(100, prevFeel + 4);
+        }
+    }
+
+    // 天气对体感的额外影响
+    let isPrecip = ["小雨", "中雨", "大雨", "暴雨", "小雪", "中雪", "大雪", "暴雪"].includes(state.天气);
+    if (isPrecip && (temp < 9 || temp > 24)) {
+        let isBigPrecip = ["大雨", "暴雨", "大雪", "暴雪"].includes(state.天气);
+        if (isBigPrecip) state.体感 = Math.max(0, state.体感 - 3);
+        else state.体感 = Math.max(0, state.体感 - 1);
+    }
+
+    // 极限限制
+    if (state.体感 > 100) state.体感 = 100;
+    if (state.体感 < 0) state.体感 = 0;
+}
+
 function addTime(hours) {
     if (isGameOver || hours <= 0) return;
     
@@ -424,6 +478,7 @@ function addTime(hours) {
         // 【新增】每个小时，先温度判定，再天气判定
         updateTemperature();
         updateWeather();
+        updateBodyTemp(); // 【新增】更新体感
 
         // 1. 基础饥渴消耗
         state.饥饿值 = Math.max(0, state.饥饿值 - hungerPerHour);
