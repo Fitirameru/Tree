@@ -153,3 +153,16 @@ button { display: block; width: 100%; padding: 14px; margin: 10px 0; font-size: 
 button:active { filter: brightness(0.8); }
 .btn-danger { background-color: #ff0000; color: #fff; }
 .btn-back { margin-top: 30px; background-color: #000000; color: #ffffff; border: 1px solid #ffffff; }
+
+/* 剧情界面的闪烁提示符 */
+#prologue-hint {
+    text-align: center;
+    color: #ffffff;
+    font-size: 20px;
+    margin-top: 20px;
+    animation: blink 1s infinite;
+}
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
