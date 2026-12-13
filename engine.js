@@ -381,44 +381,42 @@ function changeState(effect) { for (let key in effect) { if (key === "天数" ||
 
 function getTotalWarmth() { let total = 0; for (let slot in state.装备栏) { const itemKey = state.装备栏[slot]; if (itemKey && itemDatabase[itemKey].warmth) { total += itemDatabase[itemKey].warmth; } } return total; }
 function updateBodyTemp() {
-    let temp = state.气温; let warmth = getTotalWarmth(); let prevFeel = state.体感;
+    let temp = state.气温;
+    let warmth = getTotalWarmth();
+    let prevFeel = state.体感;
     
-    if (temp >= 9 && temp <= 24) {
-        let isRapproaching = false; // 记录是否触发了原本的靠拢机制
-
-        if (temp >= 9 && temp <= 15 && warmth >= 7 && warmth <= 12) {
-            state.体感 = Math.min(50, prevFeel + 2);
-            isRapproaching = true;
-        } else if (temp >= 16 && temp <= 24 && warmth >= 4 && warmth <= 10) {
-            state.体感 = Math.min(50, prevFeel + 2);
-            isRapproaching = true;
-        }
-
-        // 【新增】如果原本保暖度不达标（体感不变），但处于失温(<=10)或中暑(>=91)状态，强制回温
-        if (!isRapproaching && (prevFeel <= 10 || prevFeel >= 91)) {
-            if (prevFeel < 50) {
-                state.体感 = Math.min(50, prevFeel + 5);
-            } else {
-                state.体感 = Math.max(50, prevFeel - 5);
-            }
-        }
-    } else {
-        if (temp >= -4 && temp <= 8 && warmth < 8) state.体感 = Math.max(0, prevFeel - 3);
-        else if (temp >= -12 && temp <= -5 && warmth < 12) state.体感 = Math.max(0, prevFeel - 3);
-        else if (temp >= -20 && temp <= -13 && warmth < 14) state.体感 = Math.max(0, prevFeel - 8);
-        else if (temp >= 25 && temp <= 32 && warmth > 8) state.体感 = Math.min(100, prevFeel + 4);
+    // 1. 计算天气对有效温度的影响
+    let weatherImpact = 0;
+    let isSmallPrecip = ["小雨", "中雨", "小雪", "中雪"].includes(state.天气);
+    let isBigPrecip = ["大雨", "暴雨", "大雪", "暴雪"].includes(state.天气);
+    
+    if (isSmallPrecip) weatherImpact = -2;
+    else if (isBigPrecip) weatherImpact = -4;
+    
+    // 2. 计算有效温度（气温 + 衣服保暖效果 + 天气影响）
+    // 保暖系数为 1.2
+    let effectiveTemp = temp + (warmth * 1.2) + weatherImpact;
+    
+    // 3. 划定舒适区间并计算目标体感
+    let targetFeel = 50;
+    if (effectiveTemp < 18) {
+        // 偏冷，目标向失温偏移
+        targetFeel = 50 - (18 - effectiveTemp) * 3;
+    } else if (effectiveTemp > 24) {
+        // 偏热，目标向中暑偏移
+        targetFeel = 50 + (effectiveTemp - 24) * 3;
     }
     
-    // 天气额外影响
-    let isPrecip = ["小雨", "中雨", "大雨", "暴雨", "小雪", "中雪", "大雪", "暴雪"].includes(state.天气);
-    if (isPrecip && (temp < 9 || temp > 24)) {
-        let isBigPrecip = ["大雨", "暴雨", "大雪", "暴雪"].includes(state.天气);
-        if (isBigPrecip) state.体感 = Math.max(0, state.体感 - 3);
-        else state.体感 = Math.max(0, state.体感 - 1);
-    }
+    // 限制目标值在 0 - 100 之间
+    if (targetFeel > 100) targetFeel = 100;
+    if (targetFeel < 0) targetFeel = 0;
     
-    if (state.体感 > 100) state.体感 = 100; 
-    if (state.体感 < 0) state.体感 = 0;
+    // 4. 每小时向目标体感平滑移动 3 点
+    if (prevFeel < targetFeel) {
+        state.体感 = Math.min(targetFeel, prevFeel + 3);
+    } else if (prevFeel > targetFeel) {
+        state.体感 = Math.max(targetFeel, prevFeel - 3);
+    }
 }
 function getTempRange() { let daysPassed = state.天数 - 1; let maxTemp = 32 - Math.floor(daysPassed / 2); if (maxTemp < 5) maxTemp = 5; let minTemp = 16 - daysPassed; if (minTemp < -20) minTemp = -20; return { min: minTemp, max: maxTemp }; }
 function updateTemperature() {
